@@ -2,24 +2,26 @@
 // App shell (HTML/CSS/JS) precacheado; imágenes de señales y rótulos se
 // cachean sobre la marcha la primera vez que se ven, así no hace falta
 // mantener aquí una lista manual de cada archivo de assets/.
-const CACHE_VERSION = "brevete-v7";
+// Al publicar cambios, sube este número y el "?v=" de los HTML y de esta lista:
+// el hosting guarda CSS y JS varios días y sin eso se mezclarían versiones.
+const CACHE_VERSION = "brevete-v8";
 const SHELL_ASSETS = [
   "index.html",
   "senales-transito.html",
-  "css/style.css",
+  "css/style.css?v=8",
   "manifest.webmanifest",
-  "js/data.js",
-  "js/data-2a.js",
-  "js/data-2b.js",
-  "js/data-3a.js",
-  "js/data-3b.js",
-  "js/data-3c.js",
-  "js/data-b.js",
-  "js/data-b2c.js",
-  "js/signs.js",
-  "js/srs.js",
-  "js/app.js",
-  "js/site.js",
+  "js/data.js?v=8",
+  "js/data-2a.js?v=8",
+  "js/data-2b.js?v=8",
+  "js/data-3a.js?v=8",
+  "js/data-3b.js?v=8",
+  "js/data-3c.js?v=8",
+  "js/data-b.js?v=8",
+  "js/data-b2c.js?v=8",
+  "js/signs.js?v=8",
+  "js/srs.js?v=8",
+  "js/app.js?v=8",
+  "js/site.js?v=8",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
 ];

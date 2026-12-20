@@ -642,4 +642,18 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await page.goto('/senales-transito.html');
     expect(await overflows(), 'señales').toBe(false);
   });
+
+  test('CSS y JS llevan la misma versión en los HTML y en el service worker', async ({ request }) => {
+    const sw = await (await request.get('/sw.js')).text();
+    const version = sw.match(/"brevete-v(\d+)"/)[1];
+    for (const file of ['/index.html', '/senales-transito.html']) {
+      const html = await (await request.get(file)).text();
+      const assets = [...html.matchAll(/(?:href|src)="((?:css|js)\/[^"]+)"/g)].map(m => m[1]);
+      expect(assets.length).toBeGreaterThan(0);
+      for (const asset of assets) {
+        expect(asset).toMatch(new RegExp(`\\?v=${version}$`));
+        expect(sw, `${asset} falta en sw.js`).toContain(`"${asset}"`);
+      }
+    }
+  });
 });
