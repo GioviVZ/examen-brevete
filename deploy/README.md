@@ -1,4 +1,19 @@
-# Despliegue a producción (servapp)
+# Publicar en Cloudflare Pages
+
+Dirección principal: `https://www.examenbrevetesperu.com`. El dominio sin
+`www` redirige a ella (`deploy/cloudflare/_worker.js`).
+
+```bash
+npx wrangler login                      # solo la primera vez
+bash deploy/publicar-cloudflare.sh      # publica el último commit
+```
+
+Subir a GitHub no actualiza Cloudflare por sí solo. El dominio se conecta una
+vez en Workers & Pages > examen-brevete > Custom domains, con y sin `www`.
+
+---
+
+# Método anterior: servapp
 
 El sitio es 100% estático (HTML/CSS/JS, sin backend), así que el despliegue
 consiste en sincronizar los archivos a un directorio que Nginx sirve en

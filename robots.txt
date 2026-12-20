@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://examenbrevetesperu.com/sitemap.xml
+Sitemap: https://www.examenbrevetesperu.com/sitemap.xml

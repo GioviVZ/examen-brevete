@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/", "/index.html", "/senales-transito", "/senales-transito.html", "/robots.txt", "/sitemap.xml"],
+  "exclude": []
+}

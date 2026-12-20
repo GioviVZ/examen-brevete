@@ -22,7 +22,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await expect(page.locator('.action-card', { hasText: 'Simulacro de examen' })).toBeVisible();
     await expect(page.locator('.action-card', { hasText: 'Refuerzo de fallos' })).toBeVisible();
     await expect(page.locator('.action-card', { hasText: 'Estadísticas' })).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://examenbrevetesperu.com/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.examenbrevetesperu.com/');
     // stats start at 0 (índice 0 es la racha de días, índice 1 la precisión)
     await expect(page.locator('.hero-stat .big').nth(1)).toHaveText('0%');
 
@@ -654,6 +654,22 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
         expect(asset).toMatch(new RegExp(`\\?v=${version}$`));
         expect(sw, `${asset} falta en sw.js`).toContain(`"${asset}"`);
       }
+    }
+  });
+
+  test('el dominio sin www y http redirigen a la dirección principal', async () => {
+    const source = require('fs').readFileSync(require('path').join(__dirname, '../deploy/cloudflare/_worker.js'), 'utf8');
+    const { default: worker } = await import('data:text/javascript,' + encodeURIComponent(source));
+    const env = { ASSETS: { fetch: async () => new Response('sitio') } };
+    const visit = url => worker.fetch(new Request(url), env);
+
+    for (const origin of ['https://examenbrevetesperu.com', 'http://examenbrevetesperu.com', 'http://www.examenbrevetesperu.com']) {
+      const res = await visit(origin + '/senales-transito?a=1');
+      expect(res.status).toBe(301);
+      expect(res.headers.get('location')).toBe('https://www.examenbrevetesperu.com/senales-transito?a=1');
+    }
+    for (const url of ['https://www.examenbrevetesperu.com/', 'https://examen-brevete.pages.dev/']) {
+      expect(await (await visit(url)).text()).toBe('sitio');
     }
   });
 });
