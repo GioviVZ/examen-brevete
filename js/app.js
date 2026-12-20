@@ -2,15 +2,15 @@
 "use strict";
 
 const CATEGORIES = {
-  "1":  { label: "Categoría I",     sub: "Clase A · Categoría I",     questions: QUESTIONS },
-  "2a": { label: "Categoría II-A",  sub: "Clase A · Categoría II-A",  questions: QUESTIONS.concat(typeof ESPECIFICAS_2A !== "undefined" ? ESPECIFICAS_2A : []) },
-  "2b": { label: "Categoría II-B",  sub: "Clase A · Categoría II-B",  questions: QUESTIONS.concat(typeof ESPECIFICAS_2B !== "undefined" ? ESPECIFICAS_2B : []) },
-  "3a": { label: "Categoría III-A", sub: "Clase A · Categoría III-A", questions: QUESTIONS.concat(typeof ESPECIFICAS_3A !== "undefined" ? ESPECIFICAS_3A : []) },
-  "3b": { label: "Categoría III-B", sub: "Clase A · Categoría III-B", questions: QUESTIONS.concat(typeof ESPECIFICAS_3B !== "undefined" ? ESPECIFICAS_3B : []) },
-  "3c": { label: "Categoría III-C", sub: "Clase A · Categoría III-C", questions: QUESTIONS.concat(typeof ESPECIFICAS_3C !== "undefined" ? ESPECIFICAS_3C : []) },
-  "b2a": { label: "Categoría II-A (Bicimoto)", sub: "Clase B · Categoría II-A (bicimotos hasta 50cc)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
-  "b2b": { label: "Categoría II-B (Moto)",     sub: "Clase B · Categoría II-B (motos lineales)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
-  "b2c": { label: "Categoría II-C (Mototaxi)", sub: "Clase B · Categoría II-C (mototaxis)",      questions: (typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : []).concat(typeof ESPECIFICAS_B2C !== "undefined" ? ESPECIFICAS_B2C : []) },
+  "1":  { desc: "Auto particular", label: "Categoría I",     sub: "Clase A · Categoría I",     questions: QUESTIONS },
+  "2a": { desc: "Taxi y ambulancia", label: "Categoría II-A",  sub: "Clase A · Categoría II-A",  questions: QUESTIONS.concat(typeof ESPECIFICAS_2A !== "undefined" ? ESPECIFICAS_2A : []) },
+  "2b": { desc: "Microbús y minibús", label: "Categoría II-B",  sub: "Clase A · Categoría II-B",  questions: QUESTIONS.concat(typeof ESPECIFICAS_2B !== "undefined" ? ESPECIFICAS_2B : []) },
+  "3a": { desc: "Ómnibus", label: "Categoría III-A", sub: "Clase A · Categoría III-A", questions: QUESTIONS.concat(typeof ESPECIFICAS_3A !== "undefined" ? ESPECIFICAS_3A : []) },
+  "3b": { desc: "Camión y remolque", label: "Categoría III-B", sub: "Clase A · Categoría III-B", questions: QUESTIONS.concat(typeof ESPECIFICAS_3B !== "undefined" ? ESPECIFICAS_3B : []) },
+  "3c": { desc: "Ómnibus y camión", label: "Categoría III-C", sub: "Clase A · Categoría III-C", questions: QUESTIONS.concat(typeof ESPECIFICAS_3C !== "undefined" ? ESPECIFICAS_3C : []) },
+  "b2a": { desc: "Bicimoto hasta 50 cc", label: "Categoría II-A (Bicimoto)", sub: "Clase B · Categoría II-A (bicimotos hasta 50cc)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
+  "b2b": { desc: "Moto lineal", label: "Categoría II-B (Moto)",     sub: "Clase B · Categoría II-B (motos lineales)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
+  "b2c": { desc: "Mototaxi", label: "Categoría II-C (Mototaxi)", sub: "Clase B · Categoría II-C (mototaxis)",      questions: (typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : []).concat(typeof ESPECIFICAS_B2C !== "undefined" ? ESPECIFICAS_B2C : []) },
 };
 // Link de pago (Mercado Pago u otro) para el botón de donación. Vacío = todavía
 // no configurado; el botón muestra un mensaje amable en vez de un enlace roto.
@@ -85,17 +85,36 @@ const app = document.getElementById("app");
 function showConfirm(message, onConfirm, confirmLabel){
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
-  overlay.innerHTML = `<div class="modal-box">
+  overlay.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true" aria-label="Confirmar acción">
     <p>${message}</p>
     <div class="modal-actions">
       <button class="btn-ghost" data-modal="cancel">Cancelar</button>
       <button class="btn-danger" data-modal="ok">${confirmLabel || "Confirmar"}</button>
     </div>
   </div>`;
+  const returnFocus = document.activeElement;
+  const background = Array.from(document.body.children).filter(el => !["SCRIPT", "STYLE"].includes(el.tagName));
+  const previousInert = background.map(el => el.inert);
+  background.forEach(el => { el.inert = true; });
+  function close(){
+    overlay.remove();
+    background.forEach((el, i) => { el.inert = previousInert[i]; });
+    if (returnFocus && returnFocus.isConnected) returnFocus.focus({preventScroll:true});
+  }
   document.body.appendChild(overlay);
+  const cancel = overlay.querySelector('[data-modal="cancel"]');
+  const ok = overlay.querySelector('[data-modal="ok"]');
+  cancel.focus({preventScroll:true});
+  overlay.addEventListener("keydown", e => {
+    if (e.key === "Escape"){ e.preventDefault(); close(); }
+    if (e.key === "Tab"){
+      e.preventDefault();
+      (document.activeElement === cancel ? ok : cancel).focus();
+    }
+  });
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay || e.target.dataset.modal === "cancel"){ overlay.remove(); }
-    else if (e.target.dataset.modal === "ok"){ overlay.remove(); onConfirm(); }
+    if (e.target === overlay || e.target.dataset.modal === "cancel"){ close(); }
+    else if (e.target.dataset.modal === "ok"){ close(); onConfirm(); }
   });
 }
 
@@ -128,8 +147,15 @@ const ICON = {
 function go(v, opts){ view = v; session = session; render(opts); }
 
 // ---------------- RENDER DISPATCH ----------------
+let renderedLocation = null;
 function render(){
-  window.scrollTo(0,0);
+  const location = view + (view === "running" && session ? ":" + session.mode + ":" + session.index + ":" + session.queue[session.index] : "");
+  const changed = location !== renderedLocation;
+  const initial = renderedLocation === null;
+  const previousFocus = document.activeElement;
+  const focusAction = previousFocus && previousFocus.dataset.action;
+  const focusArg = previousFocus && previousFocus.dataset.arg;
+  document.body.classList.toggle("is-running", view === "running");
   if (view === "home") app.innerHTML = viewHome();
   else if (view === "study-setup") app.innerHTML = viewStudySetup();
   else if (view === "reinforce-setup") app.innerHTML = viewReinforceSetup();
@@ -138,13 +164,40 @@ function render(){
   else if (view === "session-summary") app.innerHTML = viewSessionSummary();
   else if (view === "exam-results") app.innerHTML = viewExamResults();
   else if (view === "stats") app.innerHTML = viewStats();
+  app.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.classList.contains("active")));
+  app.querySelectorAll(".field").forEach((field, i) => {
+    const label = field.querySelector("label:not([for])");
+    if (label){
+      const heading = document.createElement("div");
+      heading.className = "field-label";
+      heading.id = "field-label-" + i;
+      heading.textContent = label.textContent;
+      label.replaceWith(heading);
+      field.setAttribute("role", "group");
+      field.setAttribute("aria-labelledby", heading.id);
+    }
+  });
+  if (changed){
+    window.scrollTo(0,0);
+    if (!initial) app.focus({preventScroll:true});
+  } else if (focusAction){
+    const target = view === "running" && session.mode !== "exam" && session.revealed
+      ? app.querySelector('[data-action="next-question"]')
+      : Array.from(app.querySelectorAll("[data-action]")).find(el => el.dataset.action === focusAction && el.dataset.arg === focusArg);
+    if (target) target.focus({preventScroll:true});
+  }
+  renderedLocation = location;
   updateNav();
   if (view === "running" && session) saveSessionState();
 }
 
 function updateNav(){
   document.querySelectorAll(".navbtn").forEach(b => {
-    b.classList.toggle("active", b.dataset.nav === view || (b.dataset.nav==="study-setup" && view==="running" && session && session.mode==="study"));
+    const activeView = view === "running" && session ? (session.mode === "exam" ? "exam-setup" : session.mode === "reinforce" ? "reinforce-setup" : "study-setup") : view;
+    const active = b.dataset.nav === activeView;
+    b.classList.toggle("active", active);
+    if (active) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
   });
 }
 
@@ -155,58 +208,39 @@ function viewHome(){
   const streak = computeStreak(STATE);
   return `
   ${resumeBanner()}
-  <div class="cat-switcher">
-    <span class="cat-switcher-label">Categoría de licencia:</span>
-    <div class="chip-group" data-group="category">
-      ${Object.keys(CATEGORIES).map(k => `<button class="chip ${k===currentCat?"active":""}" data-action="set-category" data-arg="${k}">${CATEGORIES[k].label}</button>`).join("")}
-    </div>
-  </div>
   <section class="hero">
     <h1>Simulacro del examen de conocimientos para tu brevete</h1>
-    <p>${CATEGORIES[currentCat].sub} — practica con preguntas basadas en los balotarios del MTC. Necesitas <strong>${PASS_SCORE}/${EXAM_SIZE}</strong> correctas para aprobar.</p>
-    <div class="hero-stats">
-      <div class="hero-stat"><span class="big">🔥 ${streak}</span><span>${streak===1?"día seguido":"días seguidos"}</span></div>
-      <div class="hero-stat"><span class="big">${s.accuracy}%</span><span>precisión global</span></div>
-      <div class="hero-stat"><span class="big">${s.mastered}/${s.total}</span><span>preguntas dominadas</span></div>
-      <div class="hero-stat"><span class="big">${dueCount}</span><span>pendientes de repaso</span></div>
+    <p>${EXAM_SIZE} preguntas al azar, como en el examen del MTC. Apruebas con <strong>${PASS_SCORE}/${EXAM_SIZE}</strong>.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" data-action="nav" data-arg="exam-setup">Empezar simulacro</button>
+      <button class="btn-ghost" data-action="nav" data-arg="study-setup">Estudiar a mi ritmo</button>
     </div>
   </section>
+  <details class="license-picker">
+    <summary><span><span class="muted">Tu licencia</span><strong>${CATEGORIES[currentCat].sub}</strong><span>${CATEGORIES[currentCat].desc}</span></span><span class="license-change">Cambiar</span></summary>
+    ${[false,true].map(isB => `<h3>${isB ? "Clase B: motos" : "Clase A: autos, transporte y carga"}</h3><div class="license-grid chip-group" data-group="category">${Object.keys(CATEGORIES).filter(k => k.startsWith("b")===isB).map(k => `<button type="button" class="chip license-option ${k===currentCat?"active":""}" data-action="set-category" data-arg="${k}" aria-pressed="${k===currentCat}"><strong>${CATEGORIES[k].label.replace(/ \(.*\)/, "")}</strong><span>${CATEGORIES[k].desc}</span></button>`).join("")}</div>`).join("")}
+  </details>
   <section class="cards-grid">
-    <div class="action-card" data-action="nav" data-arg="study-setup">
-      <div class="ac-icon" style="background:#eaf2fd;color:var(--primary)">${ICON.book}</div>
-      <h3>Estudiar</h3>
-      <p>Practica con retroalimentación inmediata, filtra por señales o normas, a tu ritmo o contrarreloj.</p>
-    </div>
-    <div class="action-card" data-action="nav" data-arg="exam-setup">
-      <div class="ac-icon" style="background:#fdeceb;color:var(--danger)">${ICON.stopwatch}</div>
-      <h3>Simulacro de examen</h3>
-      <p>${EXAM_SIZE} preguntas al azar, tiempo real de examen. Necesitas ${PASS_SCORE} aciertos para pasar.</p>
-    </div>
-    <div class="action-card" data-action="nav" data-arg="reinforce-setup">
-      <div class="ac-icon" style="background:#fef6e6;color:var(--warning)">${ICON.repeat}</div>
-      <h3>Refuerzo de fallos</h3>
-      <p>Repite justo lo que más te cuesta, con repetición espaciada. ${dueCount ? `<span class="badge">${dueCount} listas</span>` : "Todo al día."}</p>
-    </div>
-    <div class="action-card" data-action="nav" data-arg="stats">
-      <div class="ac-icon" style="background:#eafaf1;color:var(--success)">${ICON.chart}</div>
-      <h3>Estadísticas</h3>
-      <p>Revisa tu progreso, tus temas débiles y el historial de tus simulacros.</p>
+    <h2>¿Cómo quieres practicar?</h2>
+    ${[
+      ["exam-setup", "stopwatch", "Simulacro de examen", "Con tiempo y resultado al final, como el día del examen."],
+      ["study-setup", "book", "Estudiar", "Ves la respuesta correcta apenas contestas."],
+      ["reinforce-setup", "repeat", "Refuerzo de fallos", "Repasa las preguntas que más te cuestan."],
+      ["stats", "chart", "Estadísticas", "Mira tu avance y tus temas débiles."]
+    ].map(([target,icon,title,copy]) => `<button type="button" class="action-card" data-action="nav" data-arg="${target}"><span class="ac-icon" aria-hidden="true">${ICON[icon]}</span><span class="action-copy"><span class="action-title">${title}</span><span class="action-description">${copy}</span>${target==="reinforce-setup" && dueCount>0 ? `<span class="badge">${dueCount} ${dueCount===1?"pendiente":"pendientes"}</span>` : ""}</span><span aria-hidden="true">→</span></button>`).join("")}
+  </section>
+  <section class="progress-panel">
+    <h2>Tu avance</h2>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="big">${streak}</span><span>${streak===1?"día seguido":"días seguidos"}</span></div>
+      <div class="hero-stat"><span class="big">${s.accuracy}%</span><span>de aciertos</span></div>
+      <div class="hero-stat"><span class="big">${s.mastered}/${s.total}</span><span>preguntas dominadas</span></div>
+      <div class="hero-stat"><span class="big">${dueCount}</span><span>por repasar</span></div>
     </div>
   </section>
-  <a class="resource-link" href="senales-transito.html">${ICON.book} Catálogo completo de señales de tránsito con significado →</a>
-  <section class="official-reference" aria-labelledby="official-reference-title">
-    <div class="official-reference-copy">
-      <span class="official-kicker">Referencia oficial</span>
-      <h2 id="official-reference-title">Simulacro de Examen de Conocimientos del MTC</h2>
-      <p>Contrasta tu preparación en el portal del Ministerio de Transportes y Comunicaciones. Su simulacro oficial contiene 40 preguntas y requiere 35 respuestas correctas para aprobar.</p>
-      <p class="official-disclaimer">Brevete Perú es una herramienta gratuita e independiente; no reemplaza al portal oficial ni está afiliada al MTC. Nuestro banco de preguntas se mantiene actualizado según el <a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener noreferrer">balotario oficial publicado en gob.pe</a>.</p>
-    </div>
-    <a class="official-link" href="https://sierdgtt.mtc.gob.pe/" target="_blank" rel="noopener noreferrer">
-      Visitar simulacro oficial
-      ${ICON.external}
-    </a>
-  </section>
-  ${homeFaq()}`;
+  <a class="resource-link" href="senales-transito.html">${ICON.book}<span>Catálogo de señales de tránsito<span class="resource-sub">58 señales con su significado</span></span><span aria-hidden="true">→</span></a>
+  ${homeFaq()}
+  <p class="official-reference">¿Buscas el sitio del Ministerio? <a class="official-link" href="https://sierdgtt.mtc.gob.pe/" target="_blank" rel="noopener noreferrer">Simulacro oficial del MTC ${ICON.external}</a></p>`;
 }
 
 function homeFaq(){
@@ -243,7 +277,7 @@ function viewReinforceSetup(){
   <section class="setup-card">
     <button class="backlink" data-action="nav" data-arg="home">&larr; Inicio</button>
     <h2>Refuerzo de fallos</h2>
-    <p class="muted">Prioriza las preguntas vencidas para repaso y las que más fallas, siguiendo un sistema de repetición espaciada (cajas de Leitner).</p>
+    <p class="muted">Repasa las preguntas pendientes y las que más te cuestan.</p>
     <div class="hero-stats" style="margin:18px 0">
       <div class="hero-stat"><span class="big">${dueCount}</span><span>listas para repasar hoy</span></div>
       <div class="hero-stat"><span class="big">${failedCount}</span><span>con fallos registrados</span></div>
@@ -394,7 +428,7 @@ function startExamTimer(){
     const elSec = document.getElementById("examClock");
     const elRing = document.getElementById("examRing");
     if (elSec) elSec.textContent = fmtTime(session.examTimeLeft);
-    if (elRing) elRing.style.background = ring(pct(session.examTimeLeft, session.durationSec), session.examTimeLeft < 120 ? "--danger" : "--primary");
+    if (elRing) elRing.style.cssText = ring(pct(session.examTimeLeft, session.durationSec), session.examTimeLeft < 120 ? "--danger" : "--primary");
     if (session.examTimeLeft <= 0){
       clearInterval(session.examTimerHandle);
       finishSession(true);
@@ -421,7 +455,7 @@ function updateQTimerUI(){
   const el = document.getElementById("qRing");
   const num = document.getElementById("qRingNum");
   if (!el) return;
-  el.style.background = ring(pct(session.qTimeLeft, session.timerSec), session.qTimeLeft <= 5 ? "--danger" : "--primary");
+  el.style.cssText = ring(pct(session.qTimeLeft, session.timerSec), session.qTimeLeft <= 5 ? "--danger" : "--primary");
   if (num) num.textContent = session.qTimeLeft;
 }
 
@@ -446,6 +480,7 @@ function viewStudyRunning(){
   const revealed = !!ans;
   const modeLabel = session.mode === "reinforce" ? "Refuerzo" : "Estudio";
   return `
+  <h2 class="sr-only">${modeLabel}</h2>
   <section class="run-header">
     <button class="backlink" data-action="exit-session">&larr; Salir</button>
     <div class="progress-wrap"><div class="progress-label">${modeLabel} · ${session.index+1}/${total}</div>
@@ -454,7 +489,7 @@ function viewStudyRunning(){
     ${session.timerSec ? `<div class="qtimer" id="qRing" style="${ring(pct(session.qTimeLeft,session.timerSec))}"><span id="qRingNum">${session.qTimeLeft}</span></div>` : ""}
   </section>
   ${questionCard(q, ans, revealed, session.mode)}
-  <div class="run-footer">
+  <div class="run-footer study-footer">
     ${revealed ? `<button class="btn-primary btn-lg" data-action="next-question">${session.index+1 < total ? "Siguiente" : "Ver resumen"}</button>` : `<span class="muted">Elige una alternativa</span>`}
   </div>`;
 }
@@ -465,10 +500,11 @@ function viewExamRunning(){
   const answeredCount = Object.keys(session.answers).length;
   const nav = session.queue.map((id, i) => {
     const st = session.answers[id] ? "answered" : (i === session.index ? "current" : "");
-    return `<button class="navdot ${st} ${i===session.index?"current":""}" data-action="goto-question" data-arg="${i}">${i+1}</button>`;
+    return `<button class="navdot ${st} ${i===session.index?"current":""}" aria-label="Pregunta ${i+1}, ${session.answers[id] ? "respondida" : "sin responder"}" ${i===session.index?'aria-current="step"':""} data-action="goto-question" data-arg="${i}">${i+1}</button>`;
   }).join("");
   const ans = session.answers[q.id];
   return `
+  <h2 class="sr-only">Simulacro de examen</h2>
   <section class="run-header exam">
     <button class="backlink" data-action="exit-session">&larr; Salir</button>
     <div class="progress-wrap"><div class="progress-label">Examen · ${answeredCount}/${total} respondidas</div>
@@ -476,13 +512,16 @@ function viewExamRunning(){
     </div>
     ${session.durationSec ? `<div class="qtimer" id="examRing" style="${ring(pct(session.examTimeLeft,session.durationSec))}"><span id="examClock">${fmtTime(session.examTimeLeft)}</span></div>` : ""}
   </section>
-  <div class="nav-grid">${nav}</div>
   ${questionCard(q, ans, false, "exam")}
   <div class="run-footer exam-footer">
     <button class="btn-ghost" data-action="prev-question" ${session.index===0?"disabled":""}>Anterior</button>
-    <button class="btn-ghost" data-action="next-question-exam" ${session.index===total-1?"disabled":""}>Siguiente</button>
-    <button class="btn-danger" data-action="finish-exam-confirm">Finalizar examen</button>
-  </div>`;
+    <button class="btn-primary" data-action="next-question-exam" ${session.index===total-1?"disabled":""}>Siguiente</button>
+  </div>
+  <section class="exam-navigation">
+    <h3>Ir a una pregunta</h3>
+    <div class="nav-grid">${nav}</div>
+    <button class="${session.index===total-1?"btn-primary":"btn-ghost"}" data-action="finish-exam-confirm">Finalizar examen</button>
+  </section>`;
 }
 
 function optionThumb(q, i){
@@ -504,7 +543,7 @@ function questionCard(q, ans, revealed, mode){
     }
     const disabled = (mode !== "exam" && revealed) ? "disabled" : "";
     return `<button class="${cls}" data-action="select-option" data-arg="${i}" ${disabled}>
-      <span class="opt-letter">${letter(i)}</span>${optionThumb(q,i)}<span class="opt-text">${optText}</span>
+      <span class="opt-letter">${letter(i)}</span>${optionThumb(q,i)}<span class="opt-text">${optText}</span>${revealed && (i===q.a || (ans && ans.selected===i)) ? `<span class="option-status" aria-label="${i===q.a?"Correcta":"Incorrecta"}">${i===q.a?ICON.check:ICON.cross}</span>` : ""}
     </button>`;
   }).join("");
   let feedback = "";
@@ -512,7 +551,7 @@ function questionCard(q, ans, revealed, mode){
     const wasCorrect = ans.selected === q.a;
     const fbIcon = wasCorrect ? ICON.check : (ans.selected===null ? ICON.hourglass : ICON.cross);
     const fbText = wasCorrect ? "¡Correcto!" : (ans.selected===null ? "Sin respuesta — se acabó el tiempo." : "Incorrecto.");
-    feedback = `<div class="feedback ${wasCorrect ? "ok":"bad"}">
+    feedback = `<div role="status" class="feedback ${wasCorrect ? "ok":"bad"}">
       <span class="feedback-icon">${fbIcon}</span>${fbText}
       ${!wasCorrect ? `<div class="correct-note">Respuesta correcta: <strong>${optionLabel(q,q.a)}</strong>${optionThumb(q,q.a)}</div>` : ""}
       ${q.f ? `<div class="fundamento-note"><strong>Fundamento legal:</strong> ${escapeHtml(q.f)}</div>` : ""}
@@ -582,7 +621,8 @@ function finishExamConfirm(){
   const msg = answered < total
     ? `Has respondido ${answered} de ${total} preguntas. ¿Deseas finalizar el examen de todos modos?`
     : "¿Finalizar el examen y ver tus resultados?";
-  showConfirm(msg, () => finishSession(false), "Finalizar");
+  // si el tiempo se acabó con el modal abierto, el examen ya se registró: no repetirlo
+  showConfirm(msg, () => { if (view === "running") finishSession(false); }, "Finalizar");
 }
 
 function finishSession(byTimeout){
@@ -692,7 +732,7 @@ function supportClick(){
   const btn = document.querySelector('[data-action="support-click"]');
   if (btn && !btn.dataset.clicked){
     btn.dataset.clicked = "1";
-    btn.textContent = "¡Gracias! Muy pronto podrás donar aquí 💙";
+    btn.textContent = "¡Gracias! Muy pronto podrás donar aquí";
     btn.disabled = true;
   }
 }
@@ -726,7 +766,7 @@ function reviewFailsNow(idsStr){
 function viewExamResults(){
   const r = session.lastResult;
   const failed = session.queue.filter(id => !(session.answers[id] && session.answers[id].correct));
-  const reviewRows = session.queue.map(id => {
+  const reviewRows = ids => ids.map(id => {
     const q = byId[id];
     const ans = session.answers[id];
     const ok = ans && ans.correct;
@@ -742,11 +782,11 @@ function viewExamResults(){
   }).join("");
   return `
   <section class="results-card ${r.passed ? "pass":"fail"}">
-    <div class="pass-banner">${r.passed ? "🎉 ¡APROBADO!" : `<span class="feedback-icon">${ICON.cross}</span>NO APROBADO`}</div>
+    <div class="pass-banner">${r.passed ? `<span class="feedback-icon">${ICON.check}</span>¡APROBADO!` : `<span class="feedback-icon">${ICON.cross}</span>NO APROBADO`}</div>
     <div class="score-circle" style="${ring(pct(r.score,r.total), r.passed?"--success":"--danger")}">
       <span>${r.score}/${r.total}</span>
     </div>
-    <p class="muted">Necesitabas ${PASS_SCORE}/${EXAM_SIZE} para aprobar · Tiempo usado: ${fmtTime(r.durationSec)}${r.byTimeout?" (se acabó el tiempo)":""}</p>
+    <p class="muted">${r.passed ? "" : (PASS_SCORE-r.score === 1 ? "Te faltó 1 respuesta correcta para aprobar. " : `Te faltaron ${PASS_SCORE-r.score} respuestas correctas para aprobar. `)}Tiempo usado: ${fmtTime(r.durationSec)}${r.byTimeout?" (se acabó el tiempo)":""}</p>
     <div class="results-actions">
       ${failed.length ? `<button class="btn-primary" data-action="review-fails-now" data-arg="${failed.join(",")}">Repasar los ${failed.length} que fallé</button>`:""}
       <button class="btn-ghost" data-action="nav" data-arg="exam-setup">Nuevo simulacro</button>
@@ -755,8 +795,9 @@ function viewExamResults(){
   </section>
   ${r.passed ? donationBanner() : ""}
   <section class="review-list">
-    <h3>Repaso de tus respuestas</h3>
-    ${reviewRows}
+    <h3>Preguntas que fallaste (${failed.length})</h3>
+    ${reviewRows(failed)}
+    <details><summary>Ver las ${r.score} que acertaste</summary>${reviewRows(session.queue.filter(id => session.answers[id] && session.answers[id].correct))}</details>
   </section>`;
 }
 
@@ -861,8 +902,9 @@ function resetProgress(){
 app.addEventListener("click", (e) => {
   const chip = e.target.closest(".chip");
   if (chip && !chip.dataset.action){
-    chip.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.parentElement.querySelectorAll(".chip").forEach(c => { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
     chip.classList.add("active");
+    chip.setAttribute("aria-pressed", "true");
     return;
   }
   const t = e.target.closest("[data-action]");

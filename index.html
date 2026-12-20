@@ -43,10 +43,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#084a8c">
+<meta name="theme-color" content="#0b4f9e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script type="application/ld+json">
 {
@@ -121,36 +121,36 @@
 }
 </script>
 </head>
-<body>
+<body class="has-tabs">
 <header class="topbar">
-  <div class="brand" id="brandHome">
+  <button type="button" class="brand" id="brandHome" aria-label="Brevete Perú, inicio">
     <span class="brand-badge">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="9"/>
-        <circle cx="12" cy="12" r="2.3" fill="#fff" stroke="none"/>
+        <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
         <path d="M12 14.3V20M4.8 9.3l5.6 2.7M19.2 9.3l-5.6 2.7"/>
       </svg>
     </span>
-    <div>
-      <div class="brand-title">Brevete Perú</div>
-      <div class="brand-sub">Clase A · Categoría I</div>
-    </div>
-  </div>
-  <nav class="mainnav">
-    <button class="navbtn active" data-nav="home">Inicio</button>
-    <button class="navbtn" data-nav="study-setup">Estudiar</button>
-    <button class="navbtn" data-nav="exam-setup">Examen</button>
-    <button class="navbtn" data-nav="reinforce-setup">Refuerzo</button>
-    <button class="navbtn" data-nav="stats">Estadísticas</button>
+    <span class="brand-copy">
+      <span class="brand-title">Brevete Perú</span>
+      <span class="brand-sub">Clase A · Categoría I</span>
+    </span>
+  </button>
+  <nav class="mainnav mainnav--tabs" aria-label="Principal">
+    <button class="navbtn active" data-nav="home" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></svg>Inicio</button>
+    <button class="navbtn" data-nav="study-setup"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h7l2 2 2-2h7v16h-7l-2 1-2-1H3zM12 6v15"/></svg>Estudiar</button>
+    <button class="navbtn" data-nav="exam-setup"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 8v5l3 2"/></svg>Examen</button>
+    <button class="navbtn" data-nav="reinforce-setup"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 8a8 8 0 0 0-14-2L3 9m0-5v5h5M4 16a8 8 0 0 0 14 2l3-3m0 5v-5h-5"/></svg>Refuerzo</button>
+    <button class="navbtn" data-nav="stats"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10m8 10V4m8 16v-7M2 20h20"/></svg>Estadísticas</button>
   </nav>
   <button class="theme-toggle" id="themeToggle" aria-label="Cambiar a modo oscuro" title="Cambiar tema">
     <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>
     <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
   </button>
 </header>
-<main id="app" class="app-main"></main>
+<main id="app" class="app-main" tabindex="-1"></main>
 <footer class="foot">
-  <p class="foot-disclaimer">Material de práctica no oficial. Contenido actualizado según el <a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener">balotario oficial publicado en gob.pe</a>, para licencias Clase A - Categorías I, II-A, II-B, III-A, III-B y III-C, y Clase B (motos) - Categorías II-A, II-B y II-C. Hecho para estudiar y aprobar. 🇵🇪</p>
+  <p class="foot-disclaimer">Material de práctica independiente, no afiliado al MTC. Preguntas según el <a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener">balotario publicado en gob.pe</a>.</p>
   <p id="footerSupport"></p>
 </footer>
 

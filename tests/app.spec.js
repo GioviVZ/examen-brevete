@@ -1,6 +1,12 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 
+// El selector de licencia está plegado en el inicio: hay que abrirlo antes de elegir.
+async function chooseLicense(page, key) {
+  await page.click('.license-picker summary');
+  await page.click(`[data-action="set-category"][data-arg="${key}"]`);
+}
+
 test.describe('Brevete Perú - Examen de Reglas', () => {
 
   test('la página de inicio carga sin errores de consola y muestra los 4 accesos', async ({ page }) => {
@@ -288,17 +294,17 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
 
   test('racha de días seguidos se activa al practicar y persiste tras recargar', async ({ page }) => {
     await page.goto('/index.html');
-    await expect(page.locator('.hero-stat .big').first()).toHaveText('🔥 0');
+    await expect(page.locator('.hero-stat .big').first()).toHaveText('0');
 
     await page.click('[data-nav="study-setup"]');
     await page.click('[data-action="start-study"]');
     await page.locator('.opt-btn').first().click();
 
     await page.click('[data-nav="home"]');
-    await expect(page.locator('.hero-stat .big').first()).toHaveText('🔥 1');
+    await expect(page.locator('.hero-stat .big').first()).toHaveText('1');
 
     await page.reload();
-    await expect(page.locator('.hero-stat .big').first()).toHaveText('🔥 1');
+    await expect(page.locator('.hero-stat .big').first()).toHaveText('1');
   });
 
   test('el buscador de estadísticas encuentra preguntas y permite practicarlas', async ({ page }) => {
@@ -381,7 +387,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     const totalCatI = await page.locator('.hero-stat .big').nth(2).textContent();
     expect(totalCatI).toContain('/200');
 
-    await page.click('[data-action="set-category"][data-arg="3c"]');
+    await chooseLicense(page, '3c');
     await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría III-C');
     const totalCatIII = await page.locator('.hero-stat .big').nth(2).textContent();
     expect(totalCatIII).toContain('/339');
@@ -394,17 +400,17 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
   test('categorías de Clase B (motos) tienen su propio banco y persisten tras recargar', async ({ page }) => {
     await page.goto('/index.html');
 
-    await page.click('[data-action="set-category"][data-arg="b2a"]');
+    await chooseLicense(page, 'b2a');
     await expect(page.locator('.brand-sub')).toHaveText('Clase B · Categoría II-A (bicimotos hasta 50cc)');
     const totalB2A = await page.locator('.hero-stat .big').nth(2).textContent();
     expect(totalB2A).toContain('/201');
 
-    await page.click('[data-action="set-category"][data-arg="b2b"]');
+    await chooseLicense(page, 'b2b');
     await expect(page.locator('.brand-sub')).toHaveText('Clase B · Categoría II-B (motos lineales)');
     const totalB2B = await page.locator('.hero-stat .big').nth(2).textContent();
     expect(totalB2B).toContain('/201');
 
-    await page.click('[data-action="set-category"][data-arg="b2c"]');
+    await chooseLicense(page, 'b2c');
     await expect(page.locator('.brand-sub')).toHaveText('Clase B · Categoría II-C (mototaxis)');
     const totalB2C = await page.locator('.hero-stat .big').nth(2).textContent();
     expect(totalB2C).toContain('/240');
@@ -416,7 +422,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
 
   test('las preguntas con fundamento legal (Clase B) lo muestran en la retroalimentación', async ({ page }) => {
     await page.goto('/index.html');
-    await page.click('[data-action="set-category"][data-arg="b2b"]');
+    await chooseLicense(page, 'b2b');
     await page.click('[data-nav="study-setup"]');
     await page.click('.chip-group[data-group="count"] .chip[data-val="9999"]');
     await page.click('[data-action="start-study"]');
@@ -437,7 +443,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
 
   test('preguntas de rótulos de mercancías peligrosas (III-C) muestran imágenes como alternativas', async ({ page }) => {
     await page.goto('/index.html');
-    await page.click('[data-action="set-category"][data-arg="3c"]');
+    await chooseLicense(page, '3c');
     await page.click('[data-nav="study-setup"]');
     await page.click('.chip-group[data-group="count"] .chip[data-val="9999"]');
     await page.click('[data-action="start-study"]');
@@ -458,7 +464,14 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
           }));
           expect(ok).toBe(true);
         }
-        await page.locator('.opt-btn').first().click();
+        // hay que fallar a propósito: la nota con la respuesta correcta solo sale al equivocarse
+        const wrongIndex = await page.evaluate(() => {
+          const text = document.querySelector('.q-text').textContent.trim();
+          const thumb = document.querySelector('.opt-thumb').getAttribute('src');
+          const q = ESPECIFICAS_3C.find(x => x.q.trim() === text && x.oImg && x.oImg.includes(thumb));
+          return q.a === 0 ? 1 : 0;
+        });
+        await page.locator('.opt-btn').nth(wrongIndex).click();
         await expect(page.locator('.correct-note')).toBeVisible();
         break;
       }
@@ -555,5 +568,78 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await expect(page).toHaveURL(/index\.html/);
 
     expect(consoleErrors).toEqual([]);
+  });
+
+  test('la referencia al MTC es discreta: una línea al final del inicio', async ({ page }) => {
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/index.html');
+      const ref = await page.locator('.official-reference').boundingBox();
+      const faq = await page.locator('.faq-section').boundingBox();
+      expect(ref.height).toBeLessThanOrEqual(75);
+      expect(ref.y).toBeGreaterThan(faq.y + faq.height - 1);
+    }
+  });
+
+  test('en celular la acción principal y la pregunta se ven sin desplazarse', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.goto('/index.html');
+    await expect(page.locator('.hero-actions [data-arg="exam-setup"]')).toBeInViewport({ ratio: 1 });
+    await page.click('.hero-actions [data-arg="exam-setup"]');
+    await page.click('[data-action="start-exam"]');
+    await expect(page.locator('.q-text')).toBeInViewport();
+    await expect(page.locator('.mainnav')).toBeHidden();
+  });
+
+  test('marcar una respuesta en el examen no mueve la página; cambiar de pregunta sí vuelve arriba', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 500 });
+    await page.goto('/index.html');
+    await page.click('[data-nav="exam-setup"]');
+    await page.click('[data-action="start-exam"]');
+    const option = page.locator('.opt-btn').nth(3);
+    await option.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, 150));
+    // clic por DOM: evita que Playwright desplace la página por su cuenta
+    await option.evaluate(el => el.click());
+    await expect(page.locator('.opt-btn').nth(3)).toHaveClass(/selected/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(150);
+    await page.locator('[data-action="next-question-exam"]').evaluate(el => el.click());
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('el modal de confirmación se maneja con teclado', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.click('[data-nav="exam-setup"]');
+    await page.click('[data-action="start-exam"]');
+    await page.click('[data-action="finish-exam-confirm"]');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.locator('[data-modal="cancel"]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('[data-action="finish-exam-confirm"]')).toBeFocused();
+  });
+
+  test('ninguna vista desborda horizontalmente a 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    const overflows = () => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    await page.goto('/index.html');
+    const clippedTabs = await page.locator('.navbtn').evaluateAll(els => els.filter(el => el.scrollWidth > el.clientWidth).length);
+    expect(clippedTabs, 'pestañas recortadas').toBe(0);
+    await page.click('.license-picker summary');
+    expect(await overflows(), 'inicio').toBe(false);
+    for (const view of ['study-setup', 'reinforce-setup', 'exam-setup']) {
+      await page.click(`[data-nav="${view}"]`);
+      expect(await overflows(), view).toBe(false);
+    }
+    await page.click('[data-action="start-exam"]');
+    expect(await overflows(), 'examen').toBe(false);
+    await page.click('[data-action="finish-exam-confirm"]');
+    await page.click('[data-modal="ok"]');
+    await expect(page.locator('.review-row')).toHaveCount(40);
+    expect(await overflows(), 'resultados').toBe(false);
+    await page.click('[data-nav="stats"]');
+    expect(await overflows(), 'estadísticas').toBe(false);
+    await page.goto('/senales-transito.html');
+    expect(await overflows(), 'señales').toBe(false);
   });
 });

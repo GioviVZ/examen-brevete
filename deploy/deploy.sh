@@ -11,6 +11,7 @@ rsync -av --delete \
   --exclude '.git' \
   --exclude '.gitignore' \
   --exclude '.github' \
+  --exclude '.DS_Store' \
   --exclude 'deploy' \
   --exclude 'node_modules' \
   --exclude 'tests' \
