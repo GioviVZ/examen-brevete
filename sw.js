@@ -26,10 +26,21 @@ const SHELL_ASSETS = [
   "assets/icons/icon-512.png",
 ];
 
+// Cloudflare Pages redirige "pagina.html" a "pagina". El navegador rechaza una
+// respuesta redirigida al abrir una página, así que se guarda una copia limpia.
+async function precache(cache, url){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`No se pudo guardar ${url}: ${res.status}`);
+  const clean = res.redirected
+    ? new Response(await res.blob(), { status: res.status, headers: res.headers })
+    : res;
+  await cache.put(url, clean);
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then((cache) => Promise.all(SHELL_ASSETS.map((url) => precache(cache, url))))
       .then(() => self.skipWaiting())
   );
 });
@@ -64,8 +75,10 @@ self.addEventListener("fetch", (event) => {
   // App shell: red primero (para recibir actualizaciones), con respaldo en caché sin conexión.
   event.respondWith(
     fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
+      if (res.ok && !res.redirected){
+        const copy = res.clone();
+        caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
+      }
       return res;
     }).catch(() => caches.match(req).then((cached) => cached || caches.match("index.html")))
   );
