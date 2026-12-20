@@ -14,10 +14,10 @@ vez en Workers & Pages > examen-brevete > Custom domains, con y sin `www`.
 ## Publicidad (Google AdSense)
 
 Los espacios están en el inicio, el catálogo y los resultados, ocultos mientras
-`enabled` sea `false` en `js/ads.js`. Para activarlos: crear tres bloques en
-AdSense, pegar sus números en `slots`, poner `enabled: true` y subir la versión
-de los archivos (`?v=` y `CACHE_VERSION`). No activar los anuncios automáticos:
-Google podría colocarlos dentro del simulacro.
+`enabled` sea `false` en `js/ads.js`. Los tres bloques ya existen en
+AdSense. Cuando Google apruebe el sitio: poner `enabled: true` y subir la versión
+de los archivos (`?v=` y `CACHE_VERSION`). No activar los anuncios automáticos ni
+la optimización automática: Google podría colocarlos dentro del simulacro.
 
 ---
 

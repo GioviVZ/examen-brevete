@@ -1,8 +1,7 @@
 // Publicidad pequeña (Google AdSense). Solo en inicio, catálogo de señales y
 // resultados del simulacro; nunca mientras se responde una pregunta.
-// Para activarla: crear los bloques en AdSense, pegar sus números en "slots" y
-// poner "enabled" en true. Sin eso los espacios quedan ocultos y no se carga
-// nada de Google. No activar "anuncios automáticos" en AdSense: Google podría
+// Para activarla, cuando Google apruebe el sitio: poner "enabled" en true.
+// Mientras tanto los espacios quedan ocultos y no se carga nada de Google. No activar "anuncios automáticos" en AdSense: Google podría
 // colocarlos dentro del simulacro.
 (function(){
 "use strict";
@@ -10,7 +9,7 @@ var ADS = {
   enabled: false,
   client: "ca-pub-4421328521803370",
   host: "www.examenbrevetesperu.com",
-  slots: { inicio: "", catalogo: "", resultados: "" }
+  slots: { inicio: "6869119387", catalogo: "6375487330", resultados: "5062405666" }
 };
 var scriptRequested = false;
 
