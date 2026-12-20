@@ -4,24 +4,26 @@
 // mantener aquí una lista manual de cada archivo de assets/.
 // Al publicar cambios, sube este número y el "?v=" de los HTML y de esta lista:
 // el hosting guarda CSS y JS varios días y sin eso se mezclarían versiones.
-const CACHE_VERSION = "brevete-v9";
+const CACHE_VERSION = "brevete-v10";
 const SHELL_ASSETS = [
   "index.html",
   "senales-transito.html",
-  "css/style.css?v=9",
+  "privacidad.html",
+  "css/style.css?v=10",
   "manifest.webmanifest",
-  "js/data.js?v=9",
-  "js/data-2a.js?v=9",
-  "js/data-2b.js?v=9",
-  "js/data-3a.js?v=9",
-  "js/data-3b.js?v=9",
-  "js/data-3c.js?v=9",
-  "js/data-b.js?v=9",
-  "js/data-b2c.js?v=9",
-  "js/signs.js?v=9",
-  "js/srs.js?v=9",
-  "js/app.js?v=9",
-  "js/site.js?v=9",
+  "js/data.js?v=10",
+  "js/data-2a.js?v=10",
+  "js/data-2b.js?v=10",
+  "js/data-3a.js?v=10",
+  "js/data-3b.js?v=10",
+  "js/data-3c.js?v=10",
+  "js/data-b.js?v=10",
+  "js/data-b2c.js?v=10",
+  "js/signs.js?v=10",
+  "js/srs.js?v=10",
+  "js/app.js?v=10",
+  "js/site.js?v=10",
+  "js/ads.js?v=10",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
 ];

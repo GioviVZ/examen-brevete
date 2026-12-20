@@ -11,6 +11,14 @@ bash deploy/publicar-cloudflare.sh      # publica el último commit
 Subir a GitHub no actualiza Cloudflare por sí solo. El dominio se conecta una
 vez en Workers & Pages > examen-brevete > Custom domains, con y sin `www`.
 
+## Publicidad (Google AdSense)
+
+Los espacios están en el inicio, el catálogo y los resultados, ocultos mientras
+`enabled` sea `false` en `js/ads.js`. Para activarlos: crear tres bloques en
+AdSense, pegar sus números en `slots`, poner `enabled: true` y subir la versión
+de los archivos (`?v=` y `CACHE_VERSION`). No activar los anuncios automáticos:
+Google podría colocarlos dentro del simulacro.
+
 ---
 
 # Método anterior: servapp

@@ -188,6 +188,7 @@ function render(){
     if (target) target.focus({preventScroll:true});
   }
   renderedLocation = location;
+  if (window.mountAds) window.mountAds();
   updateNav();
   if (view === "running" && session) saveSessionState();
 }
@@ -231,6 +232,7 @@ function viewHome(){
       ["stats", "chart", "Estadísticas", "Mira tu avance y tus temas débiles."]
     ].map(([target,icon,title,copy]) => `<button type="button" class="action-card" data-action="nav" data-arg="${target}"><span class="ac-icon" aria-hidden="true">${ICON[icon]}</span><span class="action-copy"><span class="action-title">${title}</span><span class="action-description">${copy}</span>${target==="reinforce-setup" && dueCount>0 ? `<span class="badge">${dueCount} ${dueCount===1?"pendiente":"pendientes"}</span>` : ""}</span><span aria-hidden="true">→</span></button>`).join("")}
   </section>
+  <a class="resource-link" href="senales-transito.html">${ICON.book}<span>Catálogo de señales de tránsito<span class="resource-sub">58 señales con su significado</span></span><span aria-hidden="true">→</span></a>
   <section class="progress-panel">
     <h2>Tu avance</h2>
     <div class="hero-stats">
@@ -240,7 +242,7 @@ function viewHome(){
       <div class="hero-stat"><span class="big">${dueCount}</span><span>por repasar</span></div>
     </div>
   </section>
-  <a class="resource-link" href="senales-transito.html">${ICON.book}<span>Catálogo de señales de tránsito<span class="resource-sub">58 señales con su significado</span></span><span aria-hidden="true">→</span></a>
+  <aside class="ad-slot" data-ad="inicio" aria-label="Publicidad" hidden><span class="ad-label">Publicidad</span></aside>
   ${homeFaq()}
   <p class="official-reference">¿Buscas el sitio del Ministerio? <a class="official-link" href="https://sierdgtt.mtc.gob.pe/" target="_blank" rel="noopener noreferrer">Simulacro oficial del MTC ${ICON.external}</a></p>`;
 }
@@ -769,6 +771,7 @@ function reviewFailsNow(idsStr){
 function viewExamResults(){
   const r = session.lastResult;
   const failed = session.queue.filter(id => !(session.answers[id] && session.answers[id].correct));
+  const donation = r.passed ? donationBanner() : "";
   const reviewRows = ids => ids.map(id => {
     const q = byId[id];
     const ans = session.answers[id];
@@ -796,10 +799,11 @@ function viewExamResults(){
       <button class="btn-ghost" data-action="nav" data-arg="home">Inicio</button>
     </div>
   </section>
-  ${r.passed ? donationBanner() : ""}
+  ${donation}
   <section class="review-list">
     <h3>Preguntas que fallaste (${failed.length})</h3>
     ${reviewRows(failed)}
+    ${donation ? "" : `<aside class="ad-slot" data-ad="resultados" aria-label="Publicidad" hidden><span class="ad-label">Publicidad</span></aside>`}
     <details><summary>Ver las ${r.score} que acertaste</summary>${reviewRows(session.queue.filter(id => session.answers[id] && session.answers[id].correct))}</details>
   </section>`;
 }

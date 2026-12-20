@@ -661,7 +661,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
   test('CSS y JS llevan la misma versión en los HTML y en el service worker', async ({ request }) => {
     const sw = await (await request.get('/sw.js')).text();
     const version = sw.match(/"brevete-v(\d+)"/)[1];
-    for (const file of ['/index.html', '/senales-transito.html']) {
+    for (const file of ['/index.html', '/senales-transito.html', '/privacidad.html']) {
       const html = await (await request.get(file)).text();
       const assets = [...html.matchAll(/(?:href|src)="((?:css|js)\/[^"]+)"/g)].map(m => m[1]);
       expect(assets.length).toBeGreaterThan(0);
@@ -670,6 +670,57 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
         expect(sw, `${asset} falta en sw.js`).toContain(`"${asset}"`);
       }
     }
+  });
+
+  test('los espacios de publicidad están ocultos y no cargan nada de Google Ads', async ({ page }) => {
+    const adRequests = [];
+    page.on('request', r => { if (/googlesyndication|doubleclick/.test(r.url())) adRequests.push(r.url()); });
+    await page.goto('/index.html');
+    await expect(page.locator('.ad-slot')).toHaveCount(1);
+    await expect(page.locator('.ad-slot')).toBeHidden();
+    await page.goto('/senales-transito.html');
+    await expect(page.locator('.ad-slot')).toHaveCount(2);
+    await expect(page.locator('.ad-slot:visible')).toHaveCount(0);
+    expect(adRequests).toEqual([]);
+  });
+
+  test('con publicidad activa solo aparece en inicio y resultados, nunca durante el simulacro', async ({ browser }) => {
+    const fs = require('fs'), path = require('path');
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 760 } });
+    const page = await context.newPage();
+    await page.route(/googlesyndication/, route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    await page.route('https://www.examenbrevetesperu.com/**', route => {
+      const name = new URL(route.request().url()).pathname.slice(1);
+      const file = path.join(__dirname, '..', name);
+      if (name !== 'js/ads.js') return route.fulfill({ path: file });
+      const body = fs.readFileSync(file, 'utf8').replace(/enabled: (true|false)/, 'enabled: true')
+        .replace(/slots: \{[^}]*\}/, 'slots: { inicio: "1", catalogo: "2", resultados: "3" }');
+      return route.fulfill({ contentType: 'text/javascript', body });
+    });
+    await page.goto('https://www.examenbrevetesperu.com/index.html');
+    const visible = page.locator('.ad-slot:visible');
+    await expect(visible).toHaveCount(1);
+    await expect(visible).toContainText('Publicidad');
+    expect((await visible.boundingBox()).height).toBeLessThanOrEqual(130);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+    await page.click('[data-nav="study-setup"]');
+    await expect(page.locator('.ad-slot')).toHaveCount(0);
+    await page.click('[data-nav="exam-setup"]');
+    await expect(page.locator('.ad-slot')).toHaveCount(0);
+    await page.click('[data-action="start-exam"]');
+    await expect(page.locator('.opt-btn').first()).toBeVisible();
+    await expect(page.locator('.ad-slot, ins')).toHaveCount(0);
+    await page.click('[data-action="finish-exam-confirm"]');
+    await page.click('[data-modal="ok"]');
+    await expect(page.locator('.ad-slot[data-ad="resultados"]')).toBeVisible();
+    await expect(page.locator('.support-banner')).toHaveCount(0);
+    expect(await page.locator('script[src*="googlesyndication"]').count()).toBe(1);
+
+    await page.goto('https://www.examenbrevetesperu.com/senales-transito.html');
+    await expect(visible).toHaveCount(2);
+    await page.screenshot({ path: test.info().outputPath('catalogo.png') });
+    await context.close();
   });
 
   test('el dominio sin www y http redirigen a la dirección principal', async () => {
