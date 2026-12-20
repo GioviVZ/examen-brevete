@@ -33,7 +33,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/index.html');
 
-    await expect(page).toHaveTitle('Simulacro Examen de Conocimientos MTC 2026 | Brevete Perú');
+    await expect(page).toHaveTitle('Simulacro Examen de Conocimientos MTC 2027 | Brevete Perú');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /examen de conocimientos del MTC/);
     await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute('content', /max-image-preview:large/);
 
@@ -395,6 +395,21 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await page.reload();
     await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría III-C');
     await expect(page.locator('.chip[data-arg="3c"]')).toHaveClass(/active/);
+  });
+
+  test('explica para qué sirve cada licencia y coincide con los datos para buscadores', async ({ page }) => {
+    await page.goto('/index.html');
+    await chooseLicense(page, '2b');
+    await page.locator('.license-picker').evaluate(el => { el.open = true; });
+    await expect(page.locator('.license-use')).toContainText('hasta 12 toneladas');
+    const question = '¿Para qué sirve cada licencia de conducir?';
+    const item = page.locator('.faq-item', { hasText: question });
+    await item.locator('summary').click();
+    await expect(item.locator('li')).toHaveCount(9);
+    const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(t => JSON.parse(t));
+    const answer = schemas.find(s => s['@type'] === 'FAQPage').mainEntity.find(q => q.name === question).acceptedAnswer.text;
+    const uses = (await item.locator('li').allTextContents()).map(text => text.slice(text.indexOf(': ') + 2));
+    for (const use of uses) expect(answer).toContain(use);
   });
 
   test('categorías de Clase B (motos) tienen su propio banco y persisten tras recargar', async ({ page }) => {

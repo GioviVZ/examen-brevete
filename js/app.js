@@ -1,16 +1,17 @@
 (function(){
 "use strict";
 
+// Usos según el art. 9 del DS 007-2016-MTC, modificado por el DS 012-2022-MTC.
 const CATEGORIES = {
-  "1":  { desc: "Auto particular", label: "Categoría I",     sub: "Clase A · Categoría I",     questions: QUESTIONS },
-  "2a": { desc: "Taxi y ambulancia", label: "Categoría II-A",  sub: "Clase A · Categoría II-A",  questions: QUESTIONS.concat(typeof ESPECIFICAS_2A !== "undefined" ? ESPECIFICAS_2A : []) },
-  "2b": { desc: "Microbús y minibús", label: "Categoría II-B",  sub: "Clase A · Categoría II-B",  questions: QUESTIONS.concat(typeof ESPECIFICAS_2B !== "undefined" ? ESPECIFICAS_2B : []) },
-  "3a": { desc: "Ómnibus", label: "Categoría III-A", sub: "Clase A · Categoría III-A", questions: QUESTIONS.concat(typeof ESPECIFICAS_3A !== "undefined" ? ESPECIFICAS_3A : []) },
-  "3b": { desc: "Camión y remolque", label: "Categoría III-B", sub: "Clase A · Categoría III-B", questions: QUESTIONS.concat(typeof ESPECIFICAS_3B !== "undefined" ? ESPECIFICAS_3B : []) },
-  "3c": { desc: "Ómnibus y camión", label: "Categoría III-C", sub: "Clase A · Categoría III-C", questions: QUESTIONS.concat(typeof ESPECIFICAS_3C !== "undefined" ? ESPECIFICAS_3C : []) },
-  "b2a": { desc: "Bicimoto hasta 50 cc", label: "Categoría II-A (Bicimoto)", sub: "Clase B · Categoría II-A (bicimotos hasta 50cc)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
-  "b2b": { desc: "Moto lineal", label: "Categoría II-B (Moto)",     sub: "Clase B · Categoría II-B (motos lineales)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
-  "b2c": { desc: "Mototaxi", label: "Categoría II-C (Mototaxi)", sub: "Clase B · Categoría II-C (mototaxis)",      questions: (typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : []).concat(typeof ESPECIFICAS_B2C !== "undefined" ? ESPECIFICAS_B2C : []) },
+  "1":  { desc: "Auto y camioneta particular", use: "Autos, camionetas y minibuses de uso particular, y vehículos de carga de hasta 3,5 toneladas. No sirve para hacer taxi ni para manejar moto.", label: "Categoría I",     sub: "Clase A · Categoría I",     questions: QUESTIONS },
+  "2a": { desc: "Taxi, turismo y emergencia", use: "Taxi, transporte turístico y vehículos de emergencia, como ambulancias, en autos de hasta 8 asientos de pasajeros. Incluye la categoría I.", label: "Categoría II-A",  sub: "Clase A · Categoría II-A",  questions: QUESTIONS.concat(typeof ESPECIFICAS_2A !== "undefined" ? ESPECIFICAS_2A : []) },
+  "2b": { desc: "Minibús y camión mediano", use: "Transporte de pasajeros en vehículos de más de 8 asientos y hasta 6 toneladas, y camiones de más de 3,5 y hasta 12 toneladas. Incluye I y II-A.", label: "Categoría II-B",  sub: "Clase A · Categoría II-B",  questions: QUESTIONS.concat(typeof ESPECIFICAS_2B !== "undefined" ? ESPECIFICAS_2B : []) },
+  "3a": { desc: "Ómnibus de más de 6 toneladas", use: "Ómnibus de pasajeros de más de 6 toneladas, urbanos o interprovinciales. Incluye I, II-A y II-B.", label: "Categoría III-A", sub: "Clase A · Categoría III-A", questions: QUESTIONS.concat(typeof ESPECIFICAS_3A !== "undefined" ? ESPECIFICAS_3A : []) },
+  "3b": { desc: "Camión pesado y tráiler", use: "Camiones de más de 12 toneladas, con o sin remolque. Incluye I, II-A y II-B.", label: "Categoría III-B", sub: "Clase A · Categoría III-B", questions: QUESTIONS.concat(typeof ESPECIFICAS_3B !== "undefined" ? ESPECIFICAS_3B : []) },
+  "3c": { desc: "Ómnibus y camión pesado", use: "Reúne la III-A y la III-B: ómnibus de pasajeros y camiones pesados. Incluye I, II-A y II-B.", label: "Categoría III-C", sub: "Clase A · Categoría III-C", questions: QUESTIONS.concat(typeof ESPECIFICAS_3C !== "undefined" ? ESPECIFICAS_3C : []) },
+  "b2a": { desc: "Bicimoto hasta 50 cc", use: "Bicimotos y trimotos de hasta 50 cc y 50 km/h, y cuatriciclos ligeros (L6), para uso particular o carga.", label: "Categoría II-A (Bicimoto)", sub: "Clase B · Categoría II-A (bicimotos hasta 50cc)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
+  "b2b": { desc: "Moto lineal", use: "Motos de más de 50 cc, con o sin sidecar, y cuatriciclos (L7), para uso particular o carga. Incluye la II-A de Clase B.", label: "Categoría II-B (Moto)",     sub: "Clase B · Categoría II-B (motos lineales)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
+  "b2c": { desc: "Mototaxi y trimoto de carga", use: "Mototaxis para llevar pasajeros y trimotos de carga de hasta 1 tonelada. Incluye la II-A y la II-B de Clase B.", label: "Categoría II-C (Mototaxi)", sub: "Clase B · Categoría II-C (mototaxis)",      questions: (typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : []).concat(typeof ESPECIFICAS_B2C !== "undefined" ? ESPECIFICAS_B2C : []) },
 };
 // Link de pago (Mercado Pago u otro) para el botón de donación. Vacío = todavía
 // no configurado; el botón muestra un mensaje amable en vez de un enlace roto.
@@ -219,6 +220,7 @@ function viewHome(){
   <details class="license-picker">
     <summary><span><span class="muted">Tu licencia</span><strong>${CATEGORIES[currentCat].sub}</strong><span>${CATEGORIES[currentCat].desc}</span></span><span class="license-change">Cambiar</span></summary>
     ${[false,true].map(isB => `<h3>${isB ? "Clase B: motos" : "Clase A: autos, transporte y carga"}</h3><div class="license-grid chip-group" data-group="category">${Object.keys(CATEGORIES).filter(k => k.startsWith("b")===isB).map(k => `<button type="button" class="chip license-option ${k===currentCat?"active":""}" data-action="set-category" data-arg="${k}" aria-pressed="${k===currentCat}"><strong>${CATEGORIES[k].label.replace(/ \(.*\)/, "")}</strong><span>${CATEGORIES[k].desc}</span></button>`).join("")}</div>`).join("")}
+    <p class="license-use"><strong>${CATEGORIES[currentCat].sub.replace(/ \(.*\)/, "")}:</strong> ${CATEGORIES[currentCat].use}</p>
   </details>
   <section class="cards-grid">
     <h2>¿Cómo quieres practicar?</h2>
@@ -249,6 +251,7 @@ function homeFaq(){
     ["¿De dónde salen las preguntas del examen de brevete?", `Las preguntas provienen del balotario oficial publicado por el Ministerio de Transportes y Comunicaciones (MTC) del Perú (<a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener">ver publicación oficial en gob.pe</a>), verificadas pregunta por pregunta contra el documento original.`],
     ["¿Cuántas preguntas tiene el examen de reglas y cuántas necesito para aprobar?", `El simulacro tiene ${EXAM_SIZE} preguntas al azar y necesitas ${PASS_SCORE} respuestas correctas para aprobar, de acuerdo con la información publicada por el MTC.`],
     ["¿Para qué categorías de licencia sirve este simulacro?", "Cubre las categorías de licencia Clase A: I, II-A, II-B, III-A, III-B y III-C; y de Clase B (motos): II-A, II-B y II-C. Cada una con sus preguntas específicas además del banco general correspondiente."],
+    ["¿Para qué sirve cada licencia de conducir?", `${[false,true].map(isB => `<strong class="license-uses-title">${isB ? "Clase B: motos y mototaxis" : "Clase A: autos, transporte y carga"}</strong><ul class="license-uses">${Object.keys(CATEGORIES).filter(k => k.startsWith("b")===isB).map(k => `<li><strong>${CATEGORIES[k].label.replace(/ \(.*\)/, "")}:</strong> ${CATEGORIES[k].use}</li>`).join("")}</ul>`).join("")}<span class="license-source">Resumen del artículo 9 del Reglamento de Licencias de Conducir (DS 007-2016-MTC), modificado por el <a href="https://busquedas.elperuano.pe/dispositivo/NL/2081292-2" target="_blank" rel="noopener">DS 012-2022-MTC</a>.</span>`],
     ["¿Dónde encuentro el simulacro oficial del MTC?", `Puedes acceder al <a href="https://sierdgtt.mtc.gob.pe/" target="_blank" rel="noopener noreferrer">Simulacro de Examen de Conocimientos del MTC</a>. Brevete Perú es una herramienta de práctica independiente y no reemplaza el portal del Ministerio.`],
   ];
   return `
@@ -257,7 +260,7 @@ function homeFaq(){
     ${items.map(([q,a]) => `
     <details class="faq-item">
       <summary>${q}</summary>
-      <p>${a}</p>
+      <div class="faq-answer">${a}</div>
     </details>`).join("")}
   </section>`;
 }

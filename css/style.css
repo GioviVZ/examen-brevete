@@ -122,7 +122,12 @@ summary{cursor:pointer;min-height:44px;font-weight:700}
 summary::-webkit-details-marker{display:none}
 .faq-item summary::after{content:"+";color:var(--primary-text);flex-shrink:0}
 .faq-item[open] summary::after{content:"−"}
-.faq-item p{font-size:14px;color:var(--muted);margin:0 0 18px}
+.faq-answer{font-size:14px;color:var(--muted);margin:0 0 18px}
+.license-use{margin:16px 0 0;font-size:14px}
+.license-uses{margin:6px 0 16px;padding-left:20px}
+.license-uses li{margin-bottom:6px}
+.license-uses strong,.license-uses-title{color:var(--text)}
+.license-source{display:block}
 .official-reference{font-size:13px;color:var(--muted);margin:0}
 .official-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:var(--muted)}
 .official-link svg{width:14px;height:14px}
