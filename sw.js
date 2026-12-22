@@ -4,26 +4,28 @@
 // mantener aquí una lista manual de cada archivo de assets/.
 // Al publicar cambios, sube este número y el "?v=" de los HTML y de esta lista:
 // el hosting guarda CSS y JS varios días y sin eso se mezclarían versiones.
-const CACHE_VERSION = "brevete-v12";
+const CACHE_VERSION = "brevete-v13";
 const SHELL_ASSETS = [
   "index.html",
   "senales-transito.html",
   "privacidad.html",
-  "css/style.css?v=12",
+  "css/style.css?v=13",
   "manifest.webmanifest",
-  "js/data.js?v=12",
-  "js/data-2a.js?v=12",
-  "js/data-2b.js?v=12",
-  "js/data-3a.js?v=12",
-  "js/data-3b.js?v=12",
-  "js/data-3c.js?v=12",
-  "js/data-b.js?v=12",
-  "js/data-b2c.js?v=12",
-  "js/signs.js?v=12",
-  "js/srs.js?v=12",
-  "js/app.js?v=12",
-  "js/site.js?v=12",
-  "js/ads.js?v=12",
+  "assets/fonts/archivo-latin.woff2",
+  "assets/fonts/archivo-latin-ext.woff2",
+  "js/data.js?v=13",
+  "js/data-2a.js?v=13",
+  "js/data-2b.js?v=13",
+  "js/data-3a.js?v=13",
+  "js/data-3b.js?v=13",
+  "js/data-3c.js?v=13",
+  "js/data-b.js?v=13",
+  "js/data-b2c.js?v=13",
+  "js/signs.js?v=13",
+  "js/srs.js?v=13",
+  "js/app.js?v=13",
+  "js/site.js?v=13",
+  "js/ads.js?v=13",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
   "assets/icons/favicon.svg",
@@ -60,7 +62,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // no tocar Google Fonts, etc.
+  if (url.origin !== self.location.origin) return; // no tocar lo que venga de otros dominios
 
   const isImage = /\/assets\//.test(url.pathname);
   if (isImage){

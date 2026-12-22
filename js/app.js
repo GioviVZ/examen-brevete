@@ -134,6 +134,10 @@ function ring(percent, colorVar){
 
 // Íconos de línea propios (24x24, heredan color con currentColor) — reemplazan los emoji.
 const ICON = {
+  arrow: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  sign: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 8-8 8-8-8z"/><path d="M12 18.5V22"/></svg>`,
+  back: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`,
+  down: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>`,
   book: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2-1 5-1 8 0v13c-3-1-6-1-8 0z"/><path d="M20 5.5c-2-1-5-1-8 0v13c3-1 6-1 8 0z"/></svg>`,
   stopwatch: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9v4.5l3 2"/><path d="M9.5 2.5h5"/><path d="M18.5 5.2l1.3-1.3"/></svg>`,
   repeat: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg>`,
@@ -211,18 +215,31 @@ function viewHome(){
   return `
   ${resumeBanner()}
   <section class="hero">
+    <div class="hero-copy">
     <h1>Simulacro del examen de conocimientos para tu brevete</h1>
     <p>${EXAM_SIZE} preguntas al azar, como en el examen del MTC. Apruebas con <strong>${PASS_SCORE}/${EXAM_SIZE}</strong>.</p>
     <div class="hero-actions">
       <button class="btn-primary" data-action="nav" data-arg="exam-setup">Empezar simulacro</button>
       <button class="btn-ghost" data-action="nav" data-arg="study-setup">Estudiar a mi ritmo</button>
     </div>
-  </section>
+    </div>
   <details class="license-picker">
-    <summary><span><span class="muted">Tu licencia</span><strong>${CATEGORIES[currentCat].sub}</strong><span>${CATEGORIES[currentCat].desc}</span></span><span class="license-change">Cambiar</span></summary>
+    <summary>
+      <span class="license-card">
+        <span class="license-photo"></span>
+        <span class="license-data">
+          <span class="license-class">Tu licencia</span>
+          <strong class="license-code">${currentCat.startsWith("b") ? "B" : "A"} ${CATEGORIES[currentCat].label.replace(/^Categoría | \(.*\)/g, "")}</strong>
+          <span class="license-desc">${CATEGORIES[currentCat].desc}</span>
+          <span class="license-line"><span style="display:block;width:${pct(s.mastered, s.total)}%"></span></span>
+        </span>
+      </span>
+      <span class="license-foot"><span>${s.mastered} de ${s.total} dominadas</span><span class="license-change">Cambiar licencia ${ICON.down}</span></span>
+    </summary>
     ${[false,true].map(isB => `<h3>${isB ? "Clase B: motos" : "Clase A: autos, transporte y carga"}</h3><div class="license-grid chip-group" data-group="category">${Object.keys(CATEGORIES).filter(k => k.startsWith("b")===isB).map(k => `<button type="button" class="chip license-option ${k===currentCat?"active":""}" data-action="set-category" data-arg="${k}" aria-pressed="${k===currentCat}"><strong>${CATEGORIES[k].label.replace(/ \(.*\)/, "")}</strong><span>${CATEGORIES[k].desc}</span></button>`).join("")}</div>`).join("")}
     <p class="license-use"><strong>${CATEGORIES[currentCat].sub.replace(/ \(.*\)/, "")}:</strong> ${CATEGORIES[currentCat].use}</p>
   </details>
+  </section>
   <section class="cards-grid">
     <h2>¿Cómo quieres practicar?</h2>
     ${[
@@ -230,9 +247,9 @@ function viewHome(){
       ["study-setup", "book", "Estudiar", "Ves la respuesta correcta apenas contestas."],
       ["reinforce-setup", "repeat", "Refuerzo de fallos", "Repasa las preguntas que más te cuestan."],
       ["stats", "chart", "Estadísticas", "Mira tu avance y tus temas débiles."]
-    ].map(([target,icon,title,copy]) => `<button type="button" class="action-card" data-action="nav" data-arg="${target}"><span class="ac-icon" aria-hidden="true">${ICON[icon]}</span><span class="action-copy"><span class="action-title">${title}</span><span class="action-description">${copy}</span>${target==="reinforce-setup" && dueCount>0 ? `<span class="badge">${dueCount} ${dueCount===1?"pendiente":"pendientes"}</span>` : ""}</span><span aria-hidden="true">→</span></button>`).join("")}
+    ].map(([target,icon,title,copy]) => `<button type="button" class="action-card" data-action="nav" data-arg="${target}"><span class="ac-icon" aria-hidden="true">${ICON[icon]}</span><span class="action-copy"><span class="action-title">${title}</span><span class="action-description">${copy}</span>${target==="reinforce-setup" && dueCount>0 ? `<span class="badge">${dueCount} ${dueCount===1?"pendiente":"pendientes"}</span>` : ""}</span><span class="row-arrow" aria-hidden="true">${ICON.arrow}</span></button>`).join("")}
+    <a class="resource-link" href="senales-transito.html"><span class="ac-icon" aria-hidden="true">${ICON.sign}</span><span class="action-copy"><span class="action-title">Catálogo de señales de tránsito</span><span class="action-description">58 señales con su significado</span></span><span class="resource-signs" aria-hidden="true">${["R-30F","P-3A","P-48"].map(c => `<img src="assets/signs/${c}.png" alt="" width="46" height="46" loading="lazy">`).join("")}</span><span class="row-arrow" aria-hidden="true">${ICON.arrow}</span></a>
   </section>
-  <a class="resource-link" href="senales-transito.html">${ICON.book}<span>Catálogo de señales de tránsito<span class="resource-sub">58 señales con su significado</span></span><span aria-hidden="true">→</span></a>
   <section class="progress-panel">
     <h2>Tu avance</h2>
     <div class="hero-stats">
@@ -261,7 +278,7 @@ function homeFaq(){
     <h2>Preguntas frecuentes</h2>
     ${items.map(([q,a]) => `
     <details class="faq-item">
-      <summary>${q}</summary>
+      <summary>${q}${ICON.down}</summary>
       <div class="faq-answer">${a}</div>
     </details>`).join("")}
   </section>`;
@@ -280,7 +297,7 @@ function viewReinforceSetup(){
   const failedCount = failedQuestionIds(STATE).length;
   return `
   <section class="setup-card">
-    <button class="backlink" data-action="nav" data-arg="home">&larr; Inicio</button>
+    <button class="backlink" data-action="nav" data-arg="home">${ICON.back}Inicio</button>
     <h2>Refuerzo de fallos</h2>
     <p class="muted">Repasa las preguntas pendientes y las que más te cuestan.</p>
     <div class="hero-stats" style="margin:18px 0">
@@ -312,7 +329,7 @@ function viewReinforceSetup(){
 function sessionSetup({title, desc, mode}){
   return `
   <section class="setup-card">
-    <button class="backlink" data-action="nav" data-arg="home">&larr; Inicio</button>
+    <button class="backlink" data-action="nav" data-arg="home">${ICON.back}Inicio</button>
     <h2>${title}</h2>
     <p class="muted">${desc}</p>
     <div class="field">
@@ -349,7 +366,7 @@ function sessionSetup({title, desc, mode}){
 function viewExamSetup(){
   return `
   <section class="setup-card">
-    <button class="backlink" data-action="nav" data-arg="home">&larr; Inicio</button>
+    <button class="backlink" data-action="nav" data-arg="home">${ICON.back}Inicio</button>
     <h2>Simulacro de examen</h2>
     <p class="muted">Igual que el examen real: ${EXAM_SIZE} preguntas al azar de todo el balotario, sin retroalimentación hasta el final. Necesitas <strong>${PASS_SCORE} de ${EXAM_SIZE}</strong> correctas para aprobar.</p>
     <div class="field">
@@ -487,7 +504,7 @@ function viewStudyRunning(){
   return `
   <h2 class="sr-only">${modeLabel}</h2>
   <section class="run-header">
-    <button class="backlink" data-action="exit-session">&larr; Salir</button>
+    <button class="backlink" data-action="exit-session">${ICON.back}Salir</button>
     <div class="progress-wrap"><div class="progress-label">${modeLabel} · ${session.index+1}/${total}</div>
       <div class="progress-bar"><div class="progress-fill" style="width:${pct(session.index, total)}%"></div></div>
     </div>
@@ -511,7 +528,7 @@ function viewExamRunning(){
   return `
   <h2 class="sr-only">Simulacro de examen</h2>
   <section class="run-header exam">
-    <button class="backlink" data-action="exit-session">&larr; Salir</button>
+    <button class="backlink" data-action="exit-session">${ICON.back}Salir</button>
     <div class="progress-wrap"><div class="progress-label">Examen · ${answeredCount}/${total} respondidas</div>
       <div class="progress-bar"><div class="progress-fill" style="width:${pct(answeredCount, total)}%"></div></div>
     </div>
@@ -816,7 +833,7 @@ function viewStats(){
   const history = s.examHistory.slice().reverse().slice(0, 10);
   return `
   <section class="setup-card">
-    <button class="backlink" data-action="nav" data-arg="home">&larr; Inicio</button>
+    <button class="backlink" data-action="nav" data-arg="home">${ICON.back}Inicio</button>
     <h2>Estadísticas</h2>
     <div class="field search-field">
       <label for="searchQ">Buscar pregunta o señal</label>
