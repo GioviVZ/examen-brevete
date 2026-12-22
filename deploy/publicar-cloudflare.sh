@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
-git archive HEAD index.html senales-transito.html privacidad.html ads.txt manifest.webmanifest robots.txt sitemap.xml sw.js css js assets | tar -x -C "$OUT"
+git archive HEAD index.html senales-transito.html privacidad.html favicon.ico ads.txt manifest.webmanifest robots.txt sitemap.xml sw.js css js assets | tar -x -C "$OUT"
 git archive HEAD:deploy/cloudflare | tar -x -C "$OUT"
 
 npx --yes wrangler pages deploy "$OUT" --project-name examen-brevete --branch main \

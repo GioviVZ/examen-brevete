@@ -4,28 +4,29 @@
 // mantener aquí una lista manual de cada archivo de assets/.
 // Al publicar cambios, sube este número y el "?v=" de los HTML y de esta lista:
 // el hosting guarda CSS y JS varios días y sin eso se mezclarían versiones.
-const CACHE_VERSION = "brevete-v11";
+const CACHE_VERSION = "brevete-v12";
 const SHELL_ASSETS = [
   "index.html",
   "senales-transito.html",
   "privacidad.html",
-  "css/style.css?v=11",
+  "css/style.css?v=12",
   "manifest.webmanifest",
-  "js/data.js?v=11",
-  "js/data-2a.js?v=11",
-  "js/data-2b.js?v=11",
-  "js/data-3a.js?v=11",
-  "js/data-3b.js?v=11",
-  "js/data-3c.js?v=11",
-  "js/data-b.js?v=11",
-  "js/data-b2c.js?v=11",
-  "js/signs.js?v=11",
-  "js/srs.js?v=11",
-  "js/app.js?v=11",
-  "js/site.js?v=11",
-  "js/ads.js?v=11",
+  "js/data.js?v=12",
+  "js/data-2a.js?v=12",
+  "js/data-2b.js?v=12",
+  "js/data-3a.js?v=12",
+  "js/data-3b.js?v=12",
+  "js/data-3c.js?v=12",
+  "js/data-b.js?v=12",
+  "js/data-b2c.js?v=12",
+  "js/signs.js?v=12",
+  "js/srs.js?v=12",
+  "js/app.js?v=12",
+  "js/site.js?v=12",
+  "js/ads.js?v=12",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
+  "assets/icons/favicon.svg",
 ];
 
 // Cloudflare Pages redirige "pagina.html" a "pagina". El navegador rechaza una

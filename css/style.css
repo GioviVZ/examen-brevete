@@ -1,6 +1,6 @@
 /* Señalización: superficies planas y contraste por tema. */
 :root{
-  --primary:#0b4f9e; --primary-dark:#083c79; --primary-text:#0b4f9e; --accent:#f5b700;
+  --primary:#0b4f9e; --primary-dark:#083c79; --primary-text:#0b4f9e; --accent:#f5b700; --mark-stroke:#131211; --mark-dot:#f2b705;
   --bg:#f5f7f9; --card:#fff; --text:#16202e; --muted:#526074; --border:#d9e0e8;
   --success:#137a47; --danger:#bf1f2a; --success-text:#137a47; --danger-text:#bf1f2a;
   --ring-bg:var(--border); --radius:14px; --font-body:"Punto medio","Overpass",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -9,12 +9,12 @@
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#10161f; --card:#18212d; --border:#2e3a4a; --text:#eef2f7; --muted:#a5b1c2;
-    --primary-text:#8fc0fa; --success-text:#72d6a1; --danger-text:#ff939c; color-scheme:dark;
+    --primary-text:#8fc0fa; --success-text:#72d6a1; --danger-text:#ff939c; color-scheme:dark; --mark-stroke:#eeeae0; --mark-dot:#ffd400;
   }
 }
 :root[data-theme="dark"]{
   --bg:#10161f; --card:#18212d; --border:#2e3a4a; --text:#eef2f7; --muted:#a5b1c2;
-  --primary-text:#8fc0fa; --success-text:#72d6a1; --danger-text:#ff939c; color-scheme:dark;
+  --primary-text:#8fc0fa; --success-text:#72d6a1; --danger-text:#ff939c; color-scheme:dark; --mark-stroke:#eeeae0; --mark-dot:#ffd400;
 }
 /* Overpass dibuja el punto medio pegado a la derecha: se toma de la fuente del sistema. */
 @font-face{font-family:"Punto medio";src:local("Arial"),local("Roboto"),local("Helvetica");unicode-range:U+B7}
@@ -43,9 +43,9 @@ p{margin:0 0 16px}
 /* Encabezado y navegación */
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--border)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;color:var(--text);text-decoration:none}
-.brand-badge{display:flex;align-items:center;color:var(--primary-text)}
-.brand-badge svg{stroke:currentColor}
-.brand-badge svg circle[fill="#fff"]{fill:currentColor}
+.brand-badge{display:flex;align-items:center;flex-shrink:0}
+.brand-mark{display:block;stroke:var(--mark-stroke)}
+.brand-mark-dot{fill:var(--mark-dot)}
 .brand-copy{display:flex;flex-direction:column}
 .brand-title{font-size:18px;font-weight:800;line-height:1.2}
 .brand-sub{font-size:13px;color:var(--muted);max-width:28ch;line-height:1.3}
