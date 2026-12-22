@@ -38,10 +38,8 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#131211">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 <header class="topbar">
@@ -75,7 +73,7 @@
   <article>
     <h1>Política de privacidad</h1>
     <p class="content-lede">Brevete Perú no pide registro ni te solicita nombre, DNI, correo o teléfono.</p>
-    <p>Última actualización: 20 de diciembre de 2026.</p>
+    <p>Última actualización: 22 de diciembre de 2026.</p>
 
     <h2>Tu avance se queda en tu equipo</h2>
     <p>Tus respuestas, resultados, licencia elegida y tema claro u oscuro se guardan en el almacenamiento de tu navegador. No los enviamos a ningún servidor. Para borrarlos, elimina los datos del sitio desde la configuración de tu navegador.</p>
@@ -83,7 +81,6 @@
     <h2>Servicios que hacen funcionar el sitio</h2>
     <ul>
       <li><strong>Cloudflare</strong> aloja y protege el sitio. Como todo servicio de este tipo, recibe datos técnicos de la visita, como la dirección IP y el tipo de navegador. Consulta su <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">política de privacidad</a>.</li>
-      <li><strong>Google Fonts</strong> entrega la tipografía, por lo que Google recibe la dirección IP al cargarla.</li>
       <li><strong>Mercado Pago</strong> procesa los aportes voluntarios en su propia página. Brevete Perú no recibe los datos de tu tarjeta.</li>
     </ul>
 
@@ -111,7 +108,7 @@
   <p class="foot-disclaimer">Material de práctica independiente, no afiliado al MTC. Preguntas según el <a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener">balotario publicado en gob.pe</a>.</p>
 </footer>
 
-<script src="js/site.js?v=12"></script>
+<script src="js/site.js?v=13"></script>
 <script>
 if ("serviceWorker" in navigator){
   window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
