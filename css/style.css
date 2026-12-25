@@ -133,6 +133,10 @@ summary::-webkit-details-marker{display:none}
 .license-option{text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:10px 14px;border-radius:14px;line-height:1.35}
 .license-option span{font-size:14px;font-weight:400}
 .license-option strong{font-weight:700}
+.license-start h2{margin-bottom:6px}
+.license-start>p{margin:0;color:#cfc8bb}
+.license-note{margin:14px 0 0;font-size:15px}
+.linklike{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .license-use{margin:18px 0 0;font-size:15px;color:#cfc8bb}
 .license-use strong{color:var(--text)}
 /* Inicio: listas con reglas finas, sin cajas */

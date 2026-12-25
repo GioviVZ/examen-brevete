@@ -25,7 +25,13 @@ function loadCategory(){
 }
 function saveCategory(v){ try{ localStorage.setItem(CAT_KEY, v); }catch(e){} }
 
+// Sin licencia guardada se usa la A I por dentro, pero el inicio pide elegir una.
+function hasSavedCategory(){
+  try{ return !!CATEGORIES[localStorage.getItem(CAT_KEY)]; }catch(e){ return false; }
+}
+
 let currentCat = loadCategory();
+let licenseChosen = hasSavedCategory();
 let ALL, ALL_IDS, byId;
 function rebuildQuestionIndex(){
   ALL = CATEGORIES[currentCat].questions;
@@ -38,16 +44,27 @@ const EXAM_SIZE = 40;
 const PASS_SCORE = 35;
 
 function setCategory(catKey){
-  if (!CATEGORIES[catKey] || catKey === currentCat) return;
+  if (!CATEGORIES[catKey] || (catKey === currentCat && licenseChosen)) return;
+  const changed = catKey !== currentCat;
   currentCat = catKey;
+  licenseChosen = true;
   saveCategory(catKey);
-  rebuildQuestionIndex();
-  session = null;
-  pendingResume = null;
-  clearSessionState();
-  const sub = document.querySelector(".brand-sub");
-  if (sub) sub.textContent = CATEGORIES[currentCat].sub;
+  if (changed){
+    rebuildQuestionIndex();
+    session = null;
+    pendingResume = null;
+    clearSessionState();
+  }
+  updateBrandSub();
   go("home");
+  // El selector se pliega al elegir: volver arriba, al botón que sigue.
+  window.scrollTo(0,0);
+  const next = app.querySelector('.hero-actions [data-arg="exam-setup"]');
+  if (next) next.focus({preventScroll:true});
+}
+function updateBrandSub(){
+  const sub = document.querySelector(".brand-sub");
+  if (sub) sub.textContent = licenseChosen ? CATEGORIES[currentCat].sub : "Elige tu licencia";
 }
 
 // ---------------- SESIÓN GUARDADA (recuperar tras cerrar/recargar) ----------------
@@ -218,27 +235,31 @@ function viewHome(){
     <div class="hero-copy">
     <h1>Simulacro del examen de conocimientos para tu brevete</h1>
     <p>${EXAM_SIZE} preguntas al azar, como en el examen del MTC. Apruebas con <strong>${PASS_SCORE}/${EXAM_SIZE}</strong>.</p>
-    <div class="hero-actions">
+    ${licenseChosen ? `<div class="hero-actions">
       <button class="btn-primary" data-action="nav" data-arg="exam-setup">Empezar simulacro</button>
       <button class="btn-ghost" data-action="nav" data-arg="study-setup">Estudiar a mi ritmo</button>
+    </div>` : ""}
     </div>
-    </div>
-  <details class="license-picker">
+  ${licenseChosen ? `<details class="license-picker">
     <summary>
       <span class="license-card">
         <span class="license-photo"></span>
         <span class="license-data">
           <span class="license-class">Tu licencia</span>
-          <strong class="license-code">${currentCat.startsWith("b") ? "B" : "A"} ${CATEGORIES[currentCat].label.replace(/^Categoría | \(.*\)/g, "")}</strong>
+          <strong class="license-code">${licenseCode(currentCat)}</strong>
           <span class="license-desc">${CATEGORIES[currentCat].desc}</span>
           <span class="license-line"><span style="display:block;width:${pct(s.mastered, s.total)}%"></span></span>
         </span>
       </span>
       <span class="license-foot"><span>${s.mastered} de ${s.total} dominadas</span><span class="license-change">Cambiar licencia ${ICON.down}</span></span>
     </summary>
-    ${[false,true].map(isB => `<h3>${isB ? "Clase B: motos" : "Clase A: autos, transporte y carga"}</h3><div class="license-grid chip-group" data-group="category">${Object.keys(CATEGORIES).filter(k => k.startsWith("b")===isB).map(k => `<button type="button" class="chip license-option ${k===currentCat?"active":""}" data-action="set-category" data-arg="${k}" aria-pressed="${k===currentCat}"><strong>${CATEGORIES[k].label.replace(/ \(.*\)/, "")}</strong><span>${CATEGORIES[k].desc}</span></button>`).join("")}</div>`).join("")}
+    ${licenseOptions()}
     <p class="license-use"><strong>${CATEGORIES[currentCat].sub.replace(/ \(.*\)/, "")}:</strong> ${CATEGORIES[currentCat].use}</p>
-  </details>
+  </details>` : `<div class="license-picker license-start" role="group" aria-labelledby="license-start-title">
+    <h2 id="license-start-title">¿Qué licencia vas a sacar?</h2>
+    <p>Elige tu categoría para empezar a estudiar.</p>
+    ${licenseOptions()}
+  </div>`}
   </section>
   <section class="cards-grid">
     <h2>¿Cómo quieres practicar?</h2>
@@ -248,7 +269,7 @@ function viewHome(){
       ["reinforce-setup", "repeat", "Refuerzo de fallos", "Repasa las preguntas que más te cuestan."],
       ["stats", "chart", "Estadísticas", "Mira tu avance y tus temas débiles."]
     ].map(([target,icon,title,copy]) => `<button type="button" class="action-card" data-action="nav" data-arg="${target}"><span class="ac-icon" aria-hidden="true">${ICON[icon]}</span><span class="action-copy"><span class="action-title">${title}</span><span class="action-description">${copy}</span>${target==="reinforce-setup" && dueCount>0 ? `<span class="badge">${dueCount} ${dueCount===1?"pendiente":"pendientes"}</span>` : ""}</span><span class="row-arrow" aria-hidden="true">${ICON.arrow}</span></button>`).join("")}
-    <a class="resource-link" href="senales-transito.html"><span class="ac-icon" aria-hidden="true">${ICON.sign}</span><span class="action-copy"><span class="action-title">Catálogo de señales de tránsito</span><span class="action-description">58 señales con su significado</span></span><span class="resource-signs" aria-hidden="true">${["R-30F","P-3A","P-48"].map(c => `<img src="assets/signs/${c}.png" alt="" width="46" height="46" loading="lazy">`).join("")}</span><span class="row-arrow" aria-hidden="true">${ICON.arrow}</span></a>
+    <a class="resource-link" href="senales-transito.html"><span class="ac-icon" aria-hidden="true">${ICON.sign}</span><span class="action-copy"><span class="action-title">Catálogo de señales de tránsito</span><span class="action-description">63 señales con su significado</span></span><span class="resource-signs" aria-hidden="true">${["R-30F","P-3A","P-48"].map(c => `<img src="assets/signs/${c}.png" alt="" width="46" height="46" loading="lazy">`).join("")}</span><span class="row-arrow" aria-hidden="true">${ICON.arrow}</span></a>
   </section>
   <section class="progress-panel">
     <h2>Tu avance</h2>
@@ -264,12 +285,35 @@ function viewHome(){
   <p class="official-reference">¿Buscas el sitio del Ministerio? <a class="official-link" href="https://sierdgtt.mtc.gob.pe/" target="_blank" rel="noopener noreferrer">Simulacro oficial del MTC ${ICON.external}</a></p>`;
 }
 
+// "Categoría II-A (Bicimoto)" de Clase B -> "B II-A"
+function licenseCode(k){
+  return `${k.startsWith("b") ? "B" : "A"} ${CATEGORIES[k].label.replace(/^Categoría | \(.*\)/g, "")}`;
+}
+function licenseOptions(){
+  return [false,true].map(isB => `<h3>${isB ? "Clase B: motos" : "Clase A: autos, transporte y carga"}</h3><div class="license-grid chip-group" data-group="category">${Object.keys(CATEGORIES).filter(k => k.startsWith("b")===isB).map(k => {
+    const active = licenseChosen && k === currentCat;
+    return `<button type="button" class="chip license-option ${active?"active":""}" data-action="set-category" data-arg="${k}" aria-pressed="${active}"><strong>${licenseCode(k)}</strong><span>${CATEGORIES[k].desc}</span></button>`;
+  }).join("")}</div>`).join("");
+}
+// Recuerda en cada pantalla previa qué preguntas van a salir.
+function licenseNote(){
+  return `<p class="license-note">${licenseChosen ? "Tu licencia:" : "Aún no eliges tu licencia. Saldrán preguntas de"} <strong>${licenseCode(currentCat)}</strong>, ${CATEGORIES[currentCat].desc.toLowerCase()}. <button type="button" class="linklike" data-action="pick-license">${licenseChosen ? "Cambiar" : "Elegir la mía"}</button></p>`;
+}
+function pickLicense(){
+  go("home");
+  const picker = app.querySelector(".license-picker");
+  if (picker.tagName === "DETAILS") picker.open = true;
+  picker.scrollIntoView({block:"start"});
+  const option = picker.querySelector(".license-option.active") || picker.querySelector(".license-option");
+  option.focus({preventScroll:true});
+}
+
 function homeFaq(){
   const items = [
     ["¿El examen de práctica es gratis?", "Sí, todo el contenido de Brevete Perú es completamente gratuito: modo estudio, simulacros de examen y refuerzo de fallos."],
     ["¿De dónde salen las preguntas del examen de brevete?", `Las preguntas provienen del balotario oficial publicado por el Ministerio de Transportes y Comunicaciones (MTC) del Perú (<a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener">ver publicación oficial en gob.pe</a>), verificadas pregunta por pregunta contra el documento original.`],
     ["¿Cuántas preguntas tiene el examen de reglas y cuántas necesito para aprobar?", `El simulacro tiene ${EXAM_SIZE} preguntas al azar y necesitas ${PASS_SCORE} respuestas correctas para aprobar, de acuerdo con la información publicada por el MTC.`],
-    ["¿Para qué categorías de licencia sirve este simulacro?", "Cubre las categorías de licencia Clase A: I, II-A, II-B, III-A, III-B y III-C; y de Clase B (motos): II-A, II-B y II-C. Cada una con sus preguntas específicas además del banco general correspondiente."],
+    ["¿Para qué categorías de licencia sirve este simulacro?", "Cubre las nueve categorías. Clase A: I (A1), II-A (A2A), II-B (A2B), III-A (A3A), III-B (A3B) y III-C (A3C). Clase B, motos y mototaxis: II-A (B2A), II-B (B2B) y II-C (B2C). Al elegir tu licencia practicas con el banco de preguntas de esa categoría."],
     ["¿Para qué sirve cada licencia de conducir?", `${[false,true].map(isB => `<strong class="license-uses-title">${isB ? "Clase B: motos y mototaxis" : "Clase A: autos, transporte y carga"}</strong><ul class="license-uses">${Object.keys(CATEGORIES).filter(k => k.startsWith("b")===isB).map(k => `<li><strong>${CATEGORIES[k].label.replace(/ \(.*\)/, "")}:</strong> ${CATEGORIES[k].use}</li>`).join("")}</ul>`).join("")}<span class="license-source">Resumen del artículo 9 del Reglamento de Licencias de Conducir (DS 007-2016-MTC), modificado por el <a href="https://busquedas.elperuano.pe/dispositivo/NL/2081292-2" target="_blank" rel="noopener">DS 012-2022-MTC</a>.</span>`],
     ["¿Dónde encuentro el simulacro oficial del MTC?", `Puedes acceder al <a href="https://sierdgtt.mtc.gob.pe/" target="_blank" rel="noopener noreferrer">Simulacro de Examen de Conocimientos del MTC</a>. Brevete Perú es una herramienta de práctica independiente y no reemplaza el portal del Ministerio.`],
   ];
@@ -332,6 +376,7 @@ function sessionSetup({title, desc, mode}){
     <button class="backlink" data-action="nav" data-arg="home">${ICON.back}Inicio</button>
     <h2>${title}</h2>
     <p class="muted">${desc}</p>
+    ${licenseNote()}
     <div class="field">
       <label>Contenido</label>
       <div class="chip-group" data-group="filter">
@@ -369,6 +414,7 @@ function viewExamSetup(){
     <button class="backlink" data-action="nav" data-arg="home">${ICON.back}Inicio</button>
     <h2>Simulacro de examen</h2>
     <p class="muted">Igual que el examen real: ${EXAM_SIZE} preguntas al azar de todo el balotario, sin retroalimentación hasta el final. Necesitas <strong>${PASS_SCORE} de ${EXAM_SIZE}</strong> correctas para aprobar.</p>
+    ${licenseNote()}
     <div class="field">
       <label>Duración</label>
       <div class="chip-group" data-group="duration">
@@ -949,6 +995,7 @@ app.addEventListener("click", (e) => {
     case "review-fails-now": reviewFailsNow(arg); break;
     case "reset-progress": resetProgress(); break;
     case "set-category": setCategory(arg); break;
+    case "pick-license": pickLicense(); break;
     case "support-click": supportClick(); break;
     case "dismiss-support": dismissSupportBanner(); break;
     case "resume-session": resumeSession(); break;
@@ -967,8 +1014,7 @@ document.querySelectorAll(".navbtn").forEach(b => {
 const brandHome = document.getElementById("brandHome");
 if (brandHome) brandHome.addEventListener("click", () => go("home"));
 
-const subEl = document.querySelector(".brand-sub");
-if (subEl) subEl.textContent = CATEGORIES[currentCat].sub;
+updateBrandSub();
 
 // ---------------- TEMA CLARO / OSCURO ----------------
 const THEME_KEY = "brevete_theme";
