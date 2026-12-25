@@ -1,9 +1,10 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 
-// El selector de licencia está plegado en el inicio: hay que abrirlo antes de elegir.
+// La primera vez las licencias están a la vista; después, plegadas dentro del carné.
 async function chooseLicense(page, key) {
-  await page.click('.license-picker summary');
+  const summary = page.locator('.license-picker summary');
+  if (await summary.count()) await summary.click();
   await page.click(`[data-action="set-category"][data-arg="${key}"]`);
 }
 
@@ -33,8 +34,10 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/index.html');
 
-    await expect(page).toHaveTitle('Simulacro Examen de Conocimientos MTC 2027 | Brevete Perú');
+    await expect(page).toHaveTitle('Simulacro Examen de Conocimientos MTC 2027: A1, A2, A3 y Moto');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /examen de conocimientos del MTC/);
+    for (const code of ['A1', 'A2A', 'A2B', 'A3A', 'A3B', 'A3C', 'B2A', 'B2B', 'B2C'])
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(`\\b${code}\\b`));
     await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute('content', /max-image-preview:large/);
 
     const officialLink = page.locator('.official-link');
@@ -383,7 +386,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
 
   test('selector de categoría cambia el banco de preguntas y persiste tras recargar', async ({ page }) => {
     await page.goto('/index.html');
-    await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría I');
+    await expect(page.locator('.brand-sub')).toHaveText('Elige tu licencia');
     const totalCatI = await page.locator('.hero-stat .big').nth(2).textContent();
     expect(totalCatI).toContain('/200');
 
@@ -395,6 +398,28 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await page.reload();
     await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría III-C');
     await expect(page.locator('.chip[data-arg="3c"]')).toHaveClass(/active/);
+  });
+
+  test('la primera visita invita a elegir licencia y la recuerda', async ({ page }) => {
+    await page.goto('/index.html');
+    const start = page.getByRole('group', { name: '¿Qué licencia vas a sacar?' });
+    await expect(start.locator('.license-option')).toHaveCount(9);
+    await expect(start.locator('[aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.locator('.hero-actions')).toHaveCount(0);
+
+    // quien entra directo a practicar ve qué preguntas saldrán y puede ir a elegir
+    await page.click('[data-nav="study-setup"]');
+    await expect(page.locator('.license-note')).toContainText('A I');
+    await page.click('[data-action="pick-license"]');
+    await expect(start.locator('.license-option').first()).toBeFocused();
+
+    // elegir la A I (la que se usa por defecto) también cuenta como elección
+    await page.click('[data-arg="1"][data-action="set-category"]');
+    await expect(page.locator('.hero-actions [data-arg="exam-setup"]')).toBeFocused();
+    await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría I');
+    await page.reload();
+    await expect(page.locator('.license-code')).toHaveText('A I');
+    await expect(start).toHaveCount(0);
   });
 
   test('explica para qué sirve cada licencia y coincide con los datos para buscadores', async ({ page }) => {
@@ -561,7 +586,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await expect(page).toHaveTitle(/Señales de Tránsito/);
     await expect(page.locator('h1')).toContainText('Señales de Tránsito');
     const cards = page.locator('.sign-card');
-    await expect(cards).toHaveCount(58);
+    await expect(cards).toHaveCount(63);
 
     // las tres secciones por tipo están presentes
     await expect(page.locator('#R-heading')).toContainText('Reglamentarias');
@@ -599,6 +624,8 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
   test('en celular la acción principal y la pregunta se ven sin desplazarse', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 });
     await page.goto('/index.html');
+    await expect(page.locator('.license-option').first()).toBeInViewport({ ratio: 1 });
+    await chooseLicense(page, 'b2b');
     await expect(page.locator('.hero-actions [data-arg="exam-setup"]')).toBeInViewport({ ratio: 1 });
     await page.click('.hero-actions [data-arg="exam-setup"]');
     await page.click('[data-action="start-exam"]');
@@ -640,6 +667,8 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await page.goto('/index.html');
     const clippedTabs = await page.locator('.navbtn').evaluateAll(els => els.filter(el => el.scrollWidth > el.clientWidth).length);
     expect(clippedTabs, 'pestañas recortadas').toBe(0);
+    expect(await overflows(), 'inicio sin licencia').toBe(false);
+    await chooseLicense(page, '3c');
     await page.click('.license-picker summary');
     expect(await overflows(), 'inicio').toBe(false);
     for (const view of ['study-setup', 'reinforce-setup', 'exam-setup']) {
