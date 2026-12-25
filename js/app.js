@@ -30,8 +30,17 @@ function hasSavedCategory(){
   try{ return !!CATEGORIES[localStorage.getItem(CAT_KEY)]; }catch(e){ return false; }
 }
 
-let currentCat = loadCategory();
-let licenseChosen = hasSavedCategory();
+// Las páginas simulacro-*.html enlazan con ?licencia=2b para abrir ya elegida.
+function licenseFromUrl(){
+  const k = new URLSearchParams(location.search).get("licencia");
+  if (!k || !Object.keys(CATEGORIES).includes(k)) return null;
+  saveCategory(k);
+  history.replaceState(null, "", location.pathname + location.hash);
+  return k;
+}
+const urlCat = licenseFromUrl();
+let currentCat = urlCat || loadCategory();
+let licenseChosen = !!urlCat || hasSavedCategory();
 let ALL, ALL_IDS, byId;
 function rebuildQuestionIndex(){
   ALL = CATEGORIES[currentCat].questions;

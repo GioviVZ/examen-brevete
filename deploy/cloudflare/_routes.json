@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/", "/index.html", "/senales-transito", "/senales-transito.html", "/privacidad", "/privacidad.html", "/robots.txt", "/sitemap.xml"],
+  "include": ["/", "/index.html", "/senales-transito", "/senales-transito.html", "/privacidad", "/privacidad.html", "/simulacro-a1", "/simulacro-a1.html", "/simulacro-a2a", "/simulacro-a2a.html", "/simulacro-a2b", "/simulacro-a2b.html", "/simulacro-a3a", "/simulacro-a3a.html", "/simulacro-a3b", "/simulacro-a3b.html", "/simulacro-a3c", "/simulacro-a3c.html", "/simulacro-b2a", "/simulacro-b2a.html", "/simulacro-b2b", "/simulacro-b2b.html", "/simulacro-b2c", "/simulacro-b2c.html", "/robots.txt", "/sitemap.xml"],
   "exclude": []
 }
