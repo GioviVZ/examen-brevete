@@ -9,6 +9,8 @@
   try{
     var t = localStorage.getItem("brevete_theme");
     if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    // Quien ya eligió licencia no debe ver por un instante la lista para elegirla.
+    if (localStorage.getItem("brevete_category")) document.documentElement.classList.add("has-license");
   }catch(e){}
 })();
 </script>
@@ -48,7 +50,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#131211">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -164,7 +166,42 @@
     <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
   </button>
 </header>
-<main id="app" class="app-main" tabindex="-1"></main>
+<main id="app" class="app-main" tabindex="-1">
+  <!-- Contenido inicial, igual al de la primera visita. js/app.js lo reemplaza al cargar. -->
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Simulacro del examen de conocimientos para tu brevete</h1>
+      <p>40 preguntas al azar, como en el examen del MTC. Apruebas con <strong>35/40</strong>.</p>
+    </div>
+    <div class="license-picker license-start">
+      <h2>¿Qué licencia vas a sacar?</h2>
+      <p>Elige tu categoría para empezar a estudiar.</p>
+      <h3>Clase A: autos, transporte y carga</h3>
+      <div class="license-grid chip-group">
+        <a class="chip license-option" href="simulacro-a1.html"><strong>A I</strong><span>Auto y camioneta particular</span></a>
+        <a class="chip license-option" href="simulacro-a2a.html"><strong>A II-A</strong><span>Taxi, turismo y emergencia</span></a>
+        <a class="chip license-option" href="simulacro-a2b.html"><strong>A II-B</strong><span>Minibús y camión mediano</span></a>
+        <a class="chip license-option" href="simulacro-a3a.html"><strong>A III-A</strong><span>Ómnibus de más de 6 toneladas</span></a>
+        <a class="chip license-option" href="simulacro-a3b.html"><strong>A III-B</strong><span>Camión pesado y tráiler</span></a>
+        <a class="chip license-option" href="simulacro-a3c.html"><strong>A III-C</strong><span>Ómnibus y camión pesado</span></a>
+      </div>
+      <h3>Clase B: motos</h3>
+      <div class="license-grid chip-group">
+        <a class="chip license-option" href="simulacro-b2a.html"><strong>B II-A</strong><span>Bicimoto hasta 50 cc</span></a>
+        <a class="chip license-option" href="simulacro-b2b.html"><strong>B II-B</strong><span>Moto lineal</span></a>
+        <a class="chip license-option" href="simulacro-b2c.html"><strong>B II-C</strong><span>Mototaxi y trimoto de carga</span></a>
+      </div>
+    </div>
+  </section>
+  <section class="cards-grid">
+    <h2>¿Cómo quieres practicar?</h2>
+    <p><strong>Simulacro de examen:</strong> Con tiempo y resultado al final, como el día del examen.</p>
+    <p><strong>Estudiar:</strong> Ves la respuesta correcta apenas contestas.</p>
+    <p><strong>Refuerzo de fallos:</strong> Repasa las preguntas que más te cuestan.</p>
+    <p><strong>Estadísticas:</strong> Mira tu avance y tus temas débiles.</p>
+    <p><a href="senales-transito.html">Catálogo de señales de tránsito</a>: 64 señales con su significado.</p>
+  </section>
+</main>
 <footer class="foot">
   <nav class="foot-licenses" aria-label="Simulacro por licencia">
     <span>Simulacro por licencia</span>
@@ -183,18 +220,18 @@
   <p><a class="foot-link" href="privacidad.html">Política de privacidad</a></p>
 </footer>
 
-<script src="js/data.js?v=16"></script>
-<script src="js/data-2a.js?v=16"></script>
-<script src="js/data-2b.js?v=16"></script>
-<script src="js/data-3a.js?v=16"></script>
-<script src="js/data-3b.js?v=16"></script>
-<script src="js/data-3c.js?v=16"></script>
-<script src="js/data-b.js?v=16"></script>
-<script src="js/data-b2c.js?v=16"></script>
-<script src="js/signs.js?v=16"></script>
-<script src="js/srs.js?v=16"></script>
-<script src="js/ads.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/data.js?v=17"></script>
+<script src="js/data-2a.js?v=17"></script>
+<script src="js/data-2b.js?v=17"></script>
+<script src="js/data-3a.js?v=17"></script>
+<script src="js/data-3b.js?v=17"></script>
+<script src="js/data-3c.js?v=17"></script>
+<script src="js/data-b.js?v=17"></script>
+<script src="js/data-b2c.js?v=17"></script>
+<script src="js/signs.js?v=17"></script>
+<script src="js/srs.js?v=17"></script>
+<script src="js/ads.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
 <script>
 // Habilita el uso sin conexión (registra relativo al directorio actual,
 // así funciona igual en GitHub Pages con subruta que en un dominio propio).
