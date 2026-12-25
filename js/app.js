@@ -11,7 +11,7 @@ const CATEGORIES = {
   "3c": { desc: "Ómnibus y camión pesado", use: "Reúne la III-A y la III-B: ómnibus de pasajeros y camiones pesados. Incluye I, II-A y II-B.", label: "Categoría III-C", sub: "Clase A · Categoría III-C", questions: QUESTIONS.concat(typeof ESPECIFICAS_3C !== "undefined" ? ESPECIFICAS_3C : []) },
   "b2a": { desc: "Bicimoto hasta 50 cc", use: "Bicimotos y trimotos de hasta 50 cc y 50 km/h, y cuatriciclos ligeros (L6), para uso particular o carga.", label: "Categoría II-A (Bicimoto)", sub: "Clase B · Categoría II-A (bicimotos hasta 50cc)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
   "b2b": { desc: "Moto lineal", use: "Motos de más de 50 cc, con o sin sidecar, y cuatriciclos (L7), para uso particular o carga. Incluye la II-A de Clase B.", label: "Categoría II-B (Moto)",     sub: "Clase B · Categoría II-B (motos lineales)", questions: typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : [] },
-  "b2c": { desc: "Mototaxi y trimoto de carga", use: "Mototaxis para llevar pasajeros y trimotos de carga de hasta 1 tonelada. Incluye la II-A y la II-B de Clase B.", label: "Categoría II-C (Mototaxi)", sub: "Clase B · Categoría II-C (mototaxis)",      questions: (typeof QUESTIONS_B !== "undefined" ? QUESTIONS_B : []).concat(typeof ESPECIFICAS_B2C !== "undefined" ? ESPECIFICAS_B2C : []) },
+  "b2c": { desc: "Mototaxi y trimoto de carga", use: "Mototaxis para llevar pasajeros y trimotos de carga de hasta 1 tonelada. Incluye la II-A y la II-B de Clase B.", label: "Categoría II-C (Mototaxi)", sub: "Clase B · Categoría II-C (mototaxis)",      questions: typeof QUESTIONS_B2C !== "undefined" ? QUESTIONS_B2C : [] },
 };
 // Link de pago (Mercado Pago u otro) para el botón de donación. Vacío = todavía
 // no configurado; el botón muestra un mensaje amable en vez de un enlace roto.
@@ -95,6 +95,8 @@ let view = "home";
   const saved = loadSessionState();
   if (!saved) return;
   if (saved.cat !== currentCat || !saved.queue || !saved.queue.length){ clearSessionState(); return; }
+  // Una sesión vieja puede traer preguntas que ya no están en el banco.
+  if (!saved.queue.every(id => byId[id])){ clearSessionState(); return; }
   pendingResume = saved;
 })();
 
@@ -269,7 +271,7 @@ function viewHome(){
       ["reinforce-setup", "repeat", "Refuerzo de fallos", "Repasa las preguntas que más te cuestan."],
       ["stats", "chart", "Estadísticas", "Mira tu avance y tus temas débiles."]
     ].map(([target,icon,title,copy]) => `<button type="button" class="action-card" data-action="nav" data-arg="${target}"><span class="ac-icon" aria-hidden="true">${ICON[icon]}</span><span class="action-copy"><span class="action-title">${title}</span><span class="action-description">${copy}</span>${target==="reinforce-setup" && dueCount>0 ? `<span class="badge">${dueCount} ${dueCount===1?"pendiente":"pendientes"}</span>` : ""}</span><span class="row-arrow" aria-hidden="true">${ICON.arrow}</span></button>`).join("")}
-    <a class="resource-link" href="senales-transito.html"><span class="ac-icon" aria-hidden="true">${ICON.sign}</span><span class="action-copy"><span class="action-title">Catálogo de señales de tránsito</span><span class="action-description">63 señales con su significado</span></span><span class="resource-signs" aria-hidden="true">${["R-30F","P-3A","P-48"].map(c => `<img src="assets/signs/${c}.png" alt="" width="46" height="46" loading="lazy">`).join("")}</span><span class="row-arrow" aria-hidden="true">${ICON.arrow}</span></a>
+    <a class="resource-link" href="senales-transito.html"><span class="ac-icon" aria-hidden="true">${ICON.sign}</span><span class="action-copy"><span class="action-title">Catálogo de señales de tránsito</span><span class="action-description">64 señales con su significado</span></span><span class="resource-signs" aria-hidden="true">${["R-30F","P-3A","P-48"].map(c => `<img src="assets/signs/${c}.png" alt="" width="46" height="46" loading="lazy">`).join("")}</span><span class="row-arrow" aria-hidden="true">${ICON.arrow}</span></a>
   </section>
   <section class="progress-panel">
     <h2>Tu avance</h2>
@@ -311,7 +313,7 @@ function pickLicense(){
 function homeFaq(){
   const items = [
     ["¿El examen de práctica es gratis?", "Sí, todo el contenido de Brevete Perú es completamente gratuito: modo estudio, simulacros de examen y refuerzo de fallos."],
-    ["¿De dónde salen las preguntas del examen de brevete?", `Las preguntas provienen del balotario oficial publicado por el Ministerio de Transportes y Comunicaciones (MTC) del Perú (<a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener">ver publicación oficial en gob.pe</a>), verificadas pregunta por pregunta contra el documento original.`],
+    ["¿De dónde salen las preguntas del examen de brevete?", `Las preguntas provienen del balotario oficial publicado por el Ministerio de Transportes y Comunicaciones (MTC) del Perú (<a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener">ver publicación oficial en gob.pe</a>), verificadas pregunta por pregunta contra el documento original. Las de motos y mototaxis (Clase B) siguen el balotario aprobado por la Resolución Directoral 004-2020-MTC/18.`],
     ["¿Cuántas preguntas tiene el examen de reglas y cuántas necesito para aprobar?", `El simulacro tiene ${EXAM_SIZE} preguntas al azar y necesitas ${PASS_SCORE} respuestas correctas para aprobar, de acuerdo con la información publicada por el MTC.`],
     ["¿Para qué categorías de licencia sirve este simulacro?", "Cubre las nueve categorías. Clase A: I (A1), II-A (A2A), II-B (A2B), III-A (A3A), III-B (A3B) y III-C (A3C). Clase B, motos y mototaxis: II-A (B2A), II-B (B2B) y II-C (B2C). Al elegir tu licencia practicas con el banco de preguntas de esa categoría."],
     ["¿Para qué sirve cada licencia de conducir?", `${[false,true].map(isB => `<strong class="license-uses-title">${isB ? "Clase B: motos y mototaxis" : "Clase A: autos, transporte y carga"}</strong><ul class="license-uses">${Object.keys(CATEGORIES).filter(k => k.startsWith("b")===isB).map(k => `<li><strong>${CATEGORIES[k].label.replace(/ \(.*\)/, "")}:</strong> ${CATEGORIES[k].use}</li>`).join("")}</ul>`).join("")}<span class="license-source">Resumen del artículo 9 del Reglamento de Licencias de Conducir (DS 007-2016-MTC), modificado por el <a href="https://busquedas.elperuano.pe/dispositivo/NL/2081292-2" target="_blank" rel="noopener">DS 012-2022-MTC</a>.</span>`],
@@ -338,7 +340,7 @@ function viewStudySetup(){
 }
 function viewReinforceSetup(){
   const dueCount = ALL_IDS.filter(id => isDue(STATE, id)).length;
-  const failedCount = failedQuestionIds(STATE).length;
+  const failedCount = failedQuestionIds(STATE).filter(id => byId[id]).length;
   return `
   <section class="setup-card">
     <button class="backlink" data-action="nav" data-arg="home">${ICON.back}Inicio</button>
@@ -622,7 +624,6 @@ function questionCard(q, ans, revealed, mode){
     feedback = `<div role="status" class="feedback ${wasCorrect ? "ok":"bad"}">
       <span class="feedback-icon">${fbIcon}</span>${fbText}
       ${!wasCorrect ? `<div class="correct-note">Respuesta correcta: <strong>${optionLabel(q,q.a)}</strong>${optionThumb(q,q.a)}</div>` : ""}
-      ${q.f ? `<div class="fundamento-note"><strong>Fundamento legal:</strong> ${escapeHtml(q.f)}</div>` : ""}
     </div>`;
   }
   return `<section class="q-card">
@@ -845,7 +846,6 @@ function viewExamResults(){
         ${questionMedia(q)}
         <div>Tu respuesta: ${ans && ans.selected!==null && ans.selected!==undefined ? `${optionLabel(q,ans.selected)}${optionThumb(q,ans.selected)}` : "<em>sin responder</em>"}</div>
         ${!ok ? `<div class="correct-note">Correcta: <strong>${optionLabel(q,q.a)}</strong>${optionThumb(q,q.a)}</div>` : ""}
-        ${q.f ? `<div class="fundamento-note"><strong>Fundamento legal:</strong> ${escapeHtml(q.f)}</div>` : ""}
       </div>
     </div>`;
   }).join("");
