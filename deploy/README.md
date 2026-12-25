@@ -69,3 +69,9 @@ desde el dominio público.
 ```bash
 ssh serapp 'curl -I http://127.0.0.1:8090'
 ```
+
+## Páginas por licencia
+
+`simulacro-*.html` se generan desde los bancos de preguntas. Después de cambiar un
+banco, `CATEGORIES`, la cabecera o el pie de `senales-transito.html`, o la versión de
+`sw.js`, ejecutar `node tools/generar-licencias.js`. Una prueba avisa si falta hacerlo.

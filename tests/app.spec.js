@@ -701,10 +701,57 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     expect(await overflows(), 'señales').toBe(false);
   });
 
+  test('hay una página por licencia, al día con los bancos y distinta de las demás', async ({ page, request }) => {
+    const root = require('path').join(__dirname, '..');
+    require('child_process').execFileSync(process.execPath, [root + '/tools/generar-licencias.js', '--check']);
+
+    const slugs = ['a1', 'a2a', 'a2b', 'a3a', 'a3b', 'a3c', 'b2a', 'b2b', 'b2c'];
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    const home = await (await request.get('/index.html')).text();
+    const titles = new Set(), questions = new Set();
+    for (const slug of slugs) {
+      const url = `https://www.examenbrevetesperu.com/simulacro-${slug}`;
+      expect(sitemap).toContain(`<loc>${url}</loc>`);
+      expect(home).toContain(`href="simulacro-${slug}.html"`);
+      await page.goto(`/simulacro-${slug}.html`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+      await expect(page.locator('h1')).toContainText(slug.toUpperCase());
+      await expect(page.locator('.license-links a')).toHaveCount(8);
+      const info = await page.evaluate(() => ({
+        title: document.title,
+        description: document.querySelector('meta[name="description"]').content,
+        samples: [...document.querySelectorAll('.sample')].map(s => s.querySelector('h3').textContent + s.querySelector('ol').textContent),
+        images: [...document.querySelectorAll('.sample img')].map(i => i.getAttribute('src')),
+      }));
+      expect(info.title.length).toBeLessThanOrEqual(65);
+      expect(info.description.length).toBeLessThanOrEqual(165);
+      expect(info.samples).toHaveLength(20);
+      titles.add(info.title);
+      info.samples.forEach(q => questions.add(q));
+      for (const src of info.images) expect((await request.get('/' + src)).status(), src).toBe(200);
+    }
+    expect(titles.size).toBe(9);
+    expect(questions.size).toBe(180);
+  });
+
+  test('la página de una licencia abre el simulador con esa licencia elegida', async ({ page }) => {
+    await page.goto('/simulacro-a2b.html');
+    await page.locator('.content-cta .btn-primary').first().click();
+    await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría II-B');
+    await expect(page.locator('.hero-actions')).toBeVisible();
+    expect(new URL(page.url()).search).toBe('');
+    await page.reload();
+    await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría II-B');
+
+    // una licencia inexistente no cambia lo elegido
+    await page.goto('/index.html?licencia=constructor');
+    await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría II-B');
+  });
+
   test('CSS y JS llevan la misma versión en los HTML y en el service worker', async ({ request }) => {
     const sw = await (await request.get('/sw.js')).text();
     const version = sw.match(/"brevete-v(\d+)"/)[1];
-    for (const file of ['/index.html', '/senales-transito.html', '/privacidad.html']) {
+    for (const file of ['/index.html', '/senales-transito.html', '/privacidad.html', '/simulacro-a1.html', '/simulacro-b2c.html']) {
       const html = await (await request.get(file)).text();
       const assets = [...html.matchAll(/(?:href|src)="((?:css|js)\/[^"]+)"/g)].map(m => m[1]);
       expect(assets.length).toBeGreaterThan(0);
