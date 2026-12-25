@@ -443,42 +443,56 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await chooseLicense(page, 'b2a');
     await expect(page.locator('.brand-sub')).toHaveText('Clase B · Categoría II-A (bicimotos hasta 50cc)');
     const totalB2A = await page.locator('.hero-stat .big').nth(2).textContent();
-    expect(totalB2A).toContain('/201');
+    expect(totalB2A).toContain('/200');
 
     await chooseLicense(page, 'b2b');
     await expect(page.locator('.brand-sub')).toHaveText('Clase B · Categoría II-B (motos lineales)');
     const totalB2B = await page.locator('.hero-stat .big').nth(2).textContent();
-    expect(totalB2B).toContain('/201');
+    expect(totalB2B).toContain('/200');
 
     await chooseLicense(page, 'b2c');
     await expect(page.locator('.brand-sub')).toHaveText('Clase B · Categoría II-C (mototaxis)');
     const totalB2C = await page.locator('.hero-stat .big').nth(2).textContent();
-    expect(totalB2C).toContain('/240');
+    expect(totalB2C).toContain('/208');
 
     await page.reload();
     await expect(page.locator('.brand-sub')).toHaveText('Clase B · Categoría II-C (mototaxis)');
     await expect(page.locator('.chip[data-arg="b2c"]')).toHaveClass(/active/);
   });
 
-  test('las preguntas con fundamento legal (Clase B) lo muestran en la retroalimentación', async ({ page }) => {
+  test('motos usa el balotario 2020 y muestra sus señales y gráficos', async ({ page }) => {
     await page.goto('/index.html');
     await chooseLicense(page, 'b2b');
-    await page.click('[data-nav="study-setup"]');
-    await page.click('.chip-group[data-group="count"] .chip[data-val="9999"]');
-    await page.click('[data-action="start-study"]');
+    const bank = await page.evaluate(() => ({
+      b: QUESTIONS_B.map(q => q.id), c: QUESTIONS_B2C.map(q => q.id),
+      bad: QUESTIONS_B2C.concat(QUESTIONS_B).filter(q => q.o.length !== 4 || !(q.a >= 0 && q.a < 4)).length,
+      signs: [...new Set(QUESTIONS_B.map(q => q.sign).filter(s => s && s !== 'R-6'))],
+      diagrams: QUESTIONS_B.map(q => q.diagram).filter(Boolean),
+    }));
+    expect(bank.b).toEqual(Array.from({ length: 200 }, (_, i) => 72001 + i));
+    expect(new Set(bank.c).size).toBe(208);
+    expect(bank.bad).toBe(0);
+    const files = bank.signs.map(s => `/assets/signs/${s}.png`).concat(bank.diagrams.map(d => `/assets/diagrams/${d}.png`));
+    const status = await Promise.all(files.map(async f => (await page.request.get(f)).status()));
+    expect(files.filter((f, i) => status[i] !== 200)).toEqual([]);
 
-    let found = false;
-    for (let i = 0; i < 201 && !found; i++) {
-      await page.locator('.opt-btn').first().click();
-      if (await page.locator('.fundamento-note').count()) {
-        found = true;
-        await expect(page.locator('.fundamento-note')).toContainText('Fundamento legal:');
-        break;
-      }
-      const nextBtn = page.locator('[data-action="next-question"]');
-      if (await nextBtn.count()) await nextBtn.click();
-    }
-    expect(found).toBe(true);
+    await page.click('[data-nav="study-setup"]');
+    await page.click('.chip-group[data-group="filter"] .chip[data-val="senales"]');
+    await page.click('[data-action="start-study"]');
+    await expect(page.locator('.sign-box')).toBeVisible();
+  });
+
+  test('una sesión guardada con preguntas retiradas se descarta sin romper el inicio', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('brevete_category', 'b2b');
+      localStorage.setItem('brevete_session', JSON.stringify({ cat: 'b2b', mode: 'study', queue: [70001, 70002], index: 0, answers: {}, savedAt: Date.now() }));
+    });
+    await page.goto('/index.html');
+    await expect(page.locator('.hero h1')).toBeVisible();
+    await expect(page.locator('.resume-banner')).toHaveCount(0);
+    await page.click('[data-nav="study-setup"]');
+    await page.click('[data-action="start-study"]');
+    await expect(page.locator('.q-text')).toBeVisible();
   });
 
   test('preguntas de rótulos de mercancías peligrosas (III-C) muestran imágenes como alternativas', async ({ page }) => {
@@ -586,7 +600,7 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await expect(page).toHaveTitle(/Señales de Tránsito/);
     await expect(page.locator('h1')).toContainText('Señales de Tránsito');
     const cards = page.locator('.sign-card');
-    await expect(cards).toHaveCount(63);
+    await expect(cards).toHaveCount(64);
 
     // las tres secciones por tipo están presentes
     await expect(page.locator('#R-heading')).toContainText('Reglamentarias');
