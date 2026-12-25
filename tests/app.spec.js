@@ -689,6 +689,11 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
       await page.click(`[data-nav="${view}"]`);
       expect(await overflows(), view).toBe(false);
     }
+    // Peor caso: todas las preguntas con la línea para completar más larga del balotario.
+    await page.evaluate(() => QUESTIONS.concat(ESPECIFICAS_3C).forEach(q => {
+      q.q = 'La infracción____________________que ' + q.q;
+      q.o[0] = 'infracción____________________que';
+    }));
     await page.click('[data-action="start-exam"]');
     expect(await overflows(), 'examen').toBe(false);
     await page.click('[data-action="finish-exam-confirm"]');
@@ -748,12 +753,56 @@ test.describe('Brevete Perú - Examen de Reglas', () => {
     await expect(page.locator('.brand-sub')).toHaveText('Clase A · Categoría II-B');
   });
 
+  test('el inicio trae su contenido escrito en el HTML y coincide con el de la aplicación', async ({ page, browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+    const plain = await context.newPage();
+    await plain.goto('http://127.0.0.1:4173/index.html');
+    await page.goto('/index.html');
+    const read = async p => ({
+      h1: await p.locator('#app h1').allInnerTexts(),
+      intro: await p.locator('.hero-copy p').innerText(),
+      options: (await p.locator('.license-option').allTextContents()).map(t => t.trim()),
+    });
+    const written = await read(plain);
+    expect(written.h1).toHaveLength(1);
+    expect(written.options).toHaveLength(9);
+    expect(written).toEqual(await read(page));
+    const modes = await page.locator('.action-description').allInnerTexts();
+    for (const copy of modes.slice(0, 4)) await expect(plain.locator('.cards-grid')).toContainText(copy);
+    expect(await plain.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    // Sin JavaScript la barra inferior puede tapar el botón: se abre con el teclado.
+    await plain.locator('.license-option', { hasText: 'Moto lineal' }).press('Enter');
+    await expect(plain).toHaveURL(/simulacro-b2b\.html/);
+    await context.close();
+  });
+
+  test('la página 404 no se indexa, se publica y sus enlaces sirven desde cualquier carpeta', async ({ page, request }) => {
+    const deploy = require('fs').readFileSync(require('path').join(__dirname, '../deploy/publicar-cloudflare.sh'), 'utf8');
+    expect(deploy).toContain(' 404.html ');
+    await page.goto('/404.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('h1')).toHaveText('No encontramos esta página');
+    const links = await page.evaluate(() => [...document.querySelectorAll('[href],[src]')]
+      .map(e => e.getAttribute('href') || e.getAttribute('src')).filter(u => !/^https?:/.test(u)));
+    for (const link of new Set(links)) {
+      expect(link).toMatch(/^\//);
+      expect((await request.get(link)).status(), link).toBe(200);
+    }
+  });
+
+  test('los títulos caben en los resultados de Google', async ({ request }) => {
+    for (const file of ['/index.html', '/senales-transito.html']) {
+      const title = (await (await request.get(file)).text()).match(/<title>([^<]+)/)[1];
+      expect(title.length, title).toBeLessThanOrEqual(65);
+    }
+  });
+
   test('CSS y JS llevan la misma versión en los HTML y en el service worker', async ({ request }) => {
     const sw = await (await request.get('/sw.js')).text();
     const version = sw.match(/"brevete-v(\d+)"/)[1];
-    for (const file of ['/index.html', '/senales-transito.html', '/privacidad.html', '/simulacro-a1.html', '/simulacro-b2c.html']) {
+    for (const file of ['/index.html', '/senales-transito.html', '/privacidad.html', '/simulacro-a1.html', '/simulacro-b2c.html', '/404.html']) {
       const html = await (await request.get(file)).text();
-      const assets = [...html.matchAll(/(?:href|src)="((?:css|js)\/[^"]+)"/g)].map(m => m[1]);
+      const assets = [...html.matchAll(/(?:href|src)="\/?((?:css|js)\/[^"]+)"/g)].map(m => m[1]);
       expect(assets.length).toBeGreaterThan(0);
       for (const asset of assets) {
         expect(asset).toMatch(new RegExp(`\\?v=${version}$`));
