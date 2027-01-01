@@ -240,6 +240,8 @@ summary::-webkit-details-marker{display:none}
 .score-circle::before{inset:12px}
 .score-circle span{font-size:32px;font-stretch:112%}
 .results-actions{display:flex;flex-wrap:wrap;gap:10px}
+/* Hay preguntas con líneas largas para completar ("____"): deben poder partirse. */
+.review-row,.opt-btn,.run-question,.sample{overflow-wrap:anywhere}
 .review-row{border-top:1px solid var(--border);padding:20px 0}
 .review-head{display:flex;align-items:flex-start;gap:12px;font-weight:700}
 .review-icon{display:flex;flex-shrink:0;margin-top:3px}
@@ -279,6 +281,8 @@ summary::-webkit-details-marker{display:none}
 .foot{max-width:1040px;margin:0 auto;text-align:center;color:var(--muted);padding:24px 20px 32px;font-size:14px}
 .foot .foot-disclaimer{max-width:60ch;margin:0 auto 12px}
 .foot-disclaimer a{color:inherit}
+a.license-option{text-decoration:none}
+.has-license .license-start:has(a){visibility:hidden}
 .foot-licenses{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px;margin-bottom:12px}
 .foot-licenses span{flex-basis:100%;font-weight:700}
 .is-running .foot-licenses{display:none}

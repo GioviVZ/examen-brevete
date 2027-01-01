@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<!-- Cloudflare Pages la muestra, con respuesta 404, en cualquier dirección que no existe.
+     Las rutas empiezan con "/" porque puede verse desde cualquier carpeta. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem("brevete_theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  }catch(e){}
+})();
+</script>
+<title>Página no encontrada | Brevete Perú</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#131211">
+<link rel="stylesheet" href="/css/style.css?v=17">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" style="text-decoration:none">
+    <span class="brand-badge">
+      <svg class="brand-mark" viewBox="20 50 216 156" width="36" height="26" aria-hidden="true" focusable="false">
+        <g fill="none" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="70" width="176" height="116" rx="20"/><path d="M150,128 H180"/></g>
+        <circle class="brand-mark-dot" cx="98" cy="128" r="26"/>
+      </svg>
+    </span>
+    <div>
+      <div class="brand-title">Brevete Perú</div>
+      <div class="brand-sub">Página no encontrada</div>
+    </div>
+  </a>
+  <nav class="mainnav">
+    <a class="navbtn" href="/">Inicio</a>
+    <a class="navbtn" href="/">Practicar simulacro</a>
+  </nav>
+  <button class="theme-toggle" id="themeToggle" aria-label="Cambiar a modo oscuro" title="Cambiar tema">
+    <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
+  </button>
+</header>
+
+<main class="app-main content-page">
+  <h1>No encontramos esta página</h1>
+  <p class="content-lede">La dirección no existe o cambió. Vuelve al inicio o elige tu licencia en la lista de abajo.</p>
+  <div class="content-cta">
+    <a class="btn-primary btn-lg" href="/">Ir al inicio</a>
+  </div>
+  <p>También puedes ver el <a href="/senales-transito.html">catálogo de señales de tránsito</a>.</p>
+</main>
+
+<footer class="foot">
+  <nav class="foot-licenses" aria-label="Simulacro por licencia">
+    <span>Simulacro por licencia</span>
+    <a class="foot-link" href="/simulacro-a1.html">A1 autos</a>
+    <a class="foot-link" href="/simulacro-a2a.html">A2A taxi</a>
+    <a class="foot-link" href="/simulacro-a2b.html">A2B minibús</a>
+    <a class="foot-link" href="/simulacro-a3a.html">A3A ómnibus</a>
+    <a class="foot-link" href="/simulacro-a3b.html">A3B camión</a>
+    <a class="foot-link" href="/simulacro-a3c.html">A3C ómnibus y camión</a>
+    <a class="foot-link" href="/simulacro-b2a.html">B2A bicimoto</a>
+    <a class="foot-link" href="/simulacro-b2b.html">B2B moto</a>
+    <a class="foot-link" href="/simulacro-b2c.html">B2C mototaxi</a>
+  </nav>
+  <p class="foot-disclaimer">Material de práctica independiente, no afiliado al MTC. Preguntas según el <a href="https://www.gob.pe/institucion/mtc/informes-publicaciones/1928110-examen-de-conocimientos-para-postulantes-a-licencias-de-conducir" target="_blank" rel="noopener">balotario publicado en gob.pe</a>.</p>
+  <p><a class="foot-link" href="/privacidad.html">Política de privacidad</a></p>
+</footer>
+
+<script src="/js/site.js?v=17"></script>
+</body>
+</html>
